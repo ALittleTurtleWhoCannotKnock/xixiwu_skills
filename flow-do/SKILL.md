@@ -1,24 +1,26 @@
 ---
 name: flow-do
-description: "Implement and validate a confirmed ticket using appropriate checks and reused tests. The main session reviews evidence and automatically closes engineering-complete tickets; human functional acceptance stays in Plan/Spec and Git commits remain separately authorized."
+description: "Implement an approved Plan directly or its assigned Todos, reusing appropriate tests and verifying the selected engineering scope. Record completion without accepting the feature or implying Git authorization."
 ---
 
 # Flow Do
 
 Follow the target project's interaction and artifact languages from [language policy](../_agents/language-policy.md); pass both to delegates.
 
-Implement and validate tickets. The main session orchestrates decisions/review; an implementer performs execution unless inline mode is selected.
+Implement and validate the selected execution owner: an approved direct Plan, or a Todo when separate tasks are in use. The main session orchestrates decisions/review; an implementer executes unless inline mode is selected.
+
+The assigned flow-do stage supervisor writes engineering state unless the handoff gives synchronization to the Flow Agent or explicitly assigns code-only execution. A host calling this worker a sub-agent does not alone change its logical role. Preserve explicit role limits and one writer. Inline use of the implementer prompt adopts its coding/verification rules; the reporting-only boundary applies to code-only children, not to the authorized stage supervisor.
 
 ## When to use
 
-Tickets are confirmed, an executable ticket exists, and code/configuration/documentation must be changed.
+An implementation-ready Plan or confirmed Todo has applicable approval, scope and checks, and code/configuration/documentation must change. A missing Todo alone does not block direct Plan execution.
 
 ## Core disciplines
 
 1. Separate orchestration from execution.
 2. Match validation to the change and reuse tests rather than creating files per ticket.
 3. Execute settled decisions; report uncovered blocking decisions rather than guessing.
-4. Technical choices belong to the plan, product boundaries to the Spec, and execution details to the ticket; confirmed small tickets contain intentionally omitted decisions.
+4. Plan owns technical design and Spec product behavior; optional Todos own bounded task details. Direct execution uses the Plan's scoped checks/current record. Confirmed small Todos may contain intentionally omitted decisions.
 5. If the plan cannot meet a product decision, use Step 3.5 understanding correction rather than silently deviating.
 6. Child agents never commit; the main session owns commit cleanup/checkpoints.
 7. Never commit or push without explicit user authorization, even when checks pass.
@@ -29,11 +31,13 @@ Read the [shared contract](../_agents/workflow-contract.md) and target tracker d
 
 ### Step 1: Select and claim
 
-Select a ticket with all declared blockers satisfied. The current flow releases dependencies on resolved; legacy code-complete follows only declared compatibility semantics and engineering evidence. Verify independent external conditions separately. Follow Spec/Plan references; an explicit none with a reason uses the confirmed small-ticket decisions, not missing-document requests.
+Follow the [execution-owner rules](../_agents/workflow-contract.md#Plan直做与可选Todo). A request may identify a Plan or Todo. For `Execution: direct`, use that Plan's engineering record without creating a Todo. For `Execution: todos`, select the relevant actual tasks. Existing applicable Todos/claims/dependencies cannot be bypassed by executing their parent directly; report conflicting ownership. Preserve legacy inference and explicit small-Todo omissions.
 
-Read the Todo's exact owning Plan file/issue and qualified P<N>, its Scope and actual approval. A peer Plan with the same package number or an approved neighboring scope is not a substitute. Closed state is not approval; do not use a stale copy/comment instead of the authoritative body.
+Read the exact Plan/Scope, applicable approval and Spec criteria, plus the Todo body when used. P<N> is optional; follow it when present without inventing one. A peer Plan's P1/approval is not a substitute. Native closed state is not approval; use the authoritative body.
 
-Before execution, change ready to claimed in the tracker and record the executor (locally `By: <agent/user>` may accompany Status). Do not take another executor's claim; only explicitly confirmed stale claims may be reassigned.
+Verify all actual blockers and external conditions. Resolved releases dependencies under the tracker; legacy code-complete needs declared semantics and engineering evidence. Before execution, change the selected owner's ready to claimed and record the executor (locally `By:` may accompany Status). Do not take another executor's claim; only explicitly confirmed stale claims may be reassigned.
+
+Inspect existing evidence first. A resolved current owner with passing applicable checks needs no reimplementation. If code is implemented but required verification remains, continue those checks or return the exact verification handoff while keeping claimed; do not redispatch passed implementation. A partial assignment does not complete its whole Plan/Todo. Read-only status requests never claim work.
 
 For multiple Spec versions, verify the selected Plan's current applicability from the Spec/INDEX registry and its scope/version evidence. An unaffected earlier binding may remain valid only with explicit unchanged-scope provenance; do not reject it or reimplement completed work solely for a global version bump. Changed/uncertain scope blocks only work relying on that unresolved provenance, not unrelated approved Plans.
 
@@ -55,23 +59,23 @@ Read execution-mode. Missing/invalid subagent/inline configuration defaults to s
 
 In subagent mode, send the implementer:
 - The specific execution task(s): result, available inputs and settled rules, prerequisites, permitted change boundary, and task-level completion checks/examples.
-- The current ticket reference/body, criteria, and blockers.
+- The actual engineering owner (direct Plan or Todo), its current body/Status, assigned criteria and blockers; no nonexistent ticket is required.
 - The shared contract and tracker state declaration, unless the adapter already appended the contract.
-- The exact owning Plan/Scope/P<N>, decisions, risks, and existing/target anchors. If intentionally omitted, use the ticket decisions and skip plan-anchor checks.
+- The exact Plan/Scope and relevant design/optional P<N>, decisions, risks and anchors. Supply verifiable source references and relevant sections, not unrelated Plans/tasks/history. Intentional small-Todo omissions use its own decisions and skip Plan anchors.
 - The applicable Spec version, seams and boundaries, including current unchanged-scope provenance for an earlier binding, or confirmed small-ticket equivalents.
 - Commit-strategy path, validation approach, code/test/fixture locations, and required commands.
 - The upper acceptance entry and pending human items, separated from mandatory ticket engineering checks.
 
-The implementer verifies blockers, executes only the prepared scope, reuses tests, implements/validates and reviews its diff. Inspect its result against the assigned task before advancing the sequence. An internal task may be complete while the Todo still has required work: keep the Todo incomplete until all its engineering criteria pass. Resolve consequential missing decisions with their owner before redispatching. A reported wrong technical direction follows Step 3.5 rather than blind retries or abandonment.
+The implementer verifies blockers, executes the prepared scope, reuses tests and reviews its diff. Inspect the result against the assigned scope and the owner's full criteria. A direct Plan includes its required Plan-wide integration/browser checks; completed coding alone is insufficient. Partial work or unrun checks keep the owner incomplete. Resolve consequential decisions with their owner; direction errors follow Step 3.5 rather than blind retries.
 
-Inline execution follows `_agents/implementer.prompt.md` directly. The same prompt/shared validation contract governs both modes.
+Inline execution follows the implementation/validation procedure in `_agents/implementer.prompt.md`; supervision and state writing remain with the actual assigned stage role. Code-only delegated children report and never claim/resolve records themselves. Both modes share the same engineering criteria.
 
 ### Step 3.5: Correct a wrong direction
 
 Use when the ticket's technical approach conflicts with actual architecture or when an anchor that should already exist has unexpectedly moved/disappeared. A future target not yet due is not an error; honor its creation phase.
 
 1. Inspect actual architecture, channels, flow, and boundaries. Explain why the assumption fails; locate unexpectedly renamed/moved symbols.
-2. Update the owning Plan's technical entry/anchors first, or the small ticket's decisions when no plan exists. Revise affected ticket scope/criteria and add the old assumption, correction, and architectural evidence. Do not duplicate method anchors into the ticket or reset unrelated Plans.
+2. Update the owning Plan's design/anchors first, or a small Todo's decisions when no Plan exists. Revise affected execution scope/criteria and record the old assumption, correction and evidence. Preserve unrelated Plans and avoid copying anchors into task bodies.
 3. Determine whether to revise the Spec:
 
 | Correction | Meaning | Spec action |
@@ -90,13 +94,13 @@ If the plan is technically unable to satisfy a product decision, report the conf
 
 This corrects a still-working Spec in place, without a new version. `/flow-amend` versions already implemented requirements.
 
-5. Redispatch the corrected ticket. If the same ticket produces direction errors on **two consecutive attempts**, stop automatic correction/redispatch. Request human alignment or a return to `/flow-spec`; do not loop indefinitely.
+5. Redispatch the corrected execution scope. If the same owner produces direction errors on **two consecutive attempts**, stop automatic correction/redispatch for human alignment or a return to flow-spec; do not reset attempts by changing owner or execution mode.
 
 ### Step 4: Review engineering completion
 
 Check the report on two axes:
 
-**A. Completion:** Does code satisfy this ticket's scope and engineering criteria? Hand outstanding product/experience/functional-device acceptance to Plan/Spec with provenance; it does not block an engineering-complete ticket. Required engineering checks must actually pass; explain inapplicable checks. Review test reuse, justified additions, cleaned temporary probes, and real behavior coverage at the agreed seam.
+**A. Completion:** Does code satisfy the selected owner's full engineering scope and checks? A direct Plan must cover all its owned criteria, required integrated checks and artifacts; a partial task result is not enough. Hand only genuine human product/experience acceptance to Plan/Spec with provenance. Required engineering checks must pass; explain inapplicable checks. Review test reuse, justified additions and observable behavior coverage.
 
 **B. Evidence-based findings:**
 
@@ -108,15 +112,16 @@ Check the report on two axes:
 
 Check drift against both product and technical decisions. Treat deviations as P0 and confirm whether to fix implementation or explicitly revise decisions. Invent no findings; state that there are no blockers when appropriate. Return P0/P1 for correction or a user decision.
 
-**After each ticket, without waiting for human acceptance or a commit:**
-- For external HTTP endpoints, first generate required `/flow-api` deliverables for integration.
-- When implementation, mandatory engineering checks, review, and required artifacts pass, the main session writes `Status: resolved`. Locally retain evidence; remotely call close and reread native state. Do not request per-ticket user acceptance.
-- Register remaining human functional items in Plan/Spec, or the shared small-change handoff when both are omitted. Failed/unrun engineering checks remain claimed and cannot be moved upward to justify closure.
-- Record commands/results, change location, and Git facts; release dependencies and continue eligible work. If native close fails, report engineering complete/native still open and the actual cause; do not claim closure or reimplement passed work.
+**After the selected engineering scope, independently of human acceptance and Git:**
+- Generate required `/flow-api` deliverables for changed external endpoints, using the actual Plan or Todo owner.
+- Only after implementation, all required checks, review and artifacts pass, the designated supervisor/status writer records `Status: resolved` with concise current evidence. Children only report. If required verification remains, keep claimed and hand off its exact scope/code/evidence.
+- A Todo synchronizes native close and reads back actual state. A direct Plan retains its Plan identity and stays open/review-pending for human Acceptance; resolved/open is expected at this owner, not a closure-sync error.
+- Register real human acceptance items separately. Failed/unrun engineering checks cannot be moved upward to justify completion. Record commands/results and verifiable artifact links rather than filling the design with logs.
+- Release applicable execution dependencies and continue eligible work. Report failed Todo close separately from engineering completion; do not invent closure, redo passed work or retry indefinitely.
 
 ### Step 5: Cleanup and commit independently
 
-Read commit-strategy; if absent, request initialization. Per-ticket handles a commit point after each Step 4; squash handles it after all execution tickets resolve. Parked, unknown, or failed work is not complete.
+Read commit-strategy; if absent, request initialization. With Todos, per-ticket retains its existing boundary; for direct execution the corresponding unit is the selected Plan. Squash handles the authorized accumulated scope after its engineering work resolves. Keep configured values unchanged. Parked, unknown or failed work is incomplete.
 
 Commit/push still requires explicit authorization. If the user defers committing, or this task is not preparing a commit, leave the working tree and record the later Git work. Do not force cleanup or a Git checkpoint merely to close tickets; continue eligible engineering work.
 
@@ -128,12 +133,12 @@ When preparing a commit, reuse existing explicit authorization:
 
 ### Step 6: Upper-level functional acceptance
 
-After execution tickets finish, hand the user the Plan/Spec acceptance entry and pending items. Show engineering complete/awaiting functional acceptance; keep pending and the parent open until actual user confirmation.
+After the selected Plan's engineering work finishes, verify its direct record or actual Todos plus required Plan-wide checks. Zero Todos is not completion evidence. Hand the user its Plan/Spec acceptance entry and pending items, keeping the acceptance owner open until actual user confirmation.
 
 On explicit acceptance, check the current version and engineering completion, record accepted plus evidence at the single owner, then close that acceptance item. Approach approval or Git authorization is not acceptance. Feedback records changes-requested and leads to scoped follow-on/regression tickets. Missing records remain unknown rather than inferred from closed tickets.
 
 ## Outputs and completion
 
-Deliver verified changes, maintained useful coverage, review/cleanup results, actual ticket/closure state, Git authorization/working-tree facts, and any required contract fragments. A ticket is resolved by engineering completion; a feature is accepted by explicit user functional confirmation; a commit follows its separate authorization/checkpoint.
+Deliver verified changes/coverage, review results, the actual direct Plan or Todo engineering state, purpose-appropriate native closure, Git facts and required contracts. Engineering completion, human functional acceptance and commit authorization stay distinct.
 
 When the user requests a local browser test pass after Do, `/flow-e2e` reuses this handoff and the relevant Todo/Plan/Spec to start or reuse the app and exercise the completed feature. It does not require creating a regression suite or run automatically after every Todo.

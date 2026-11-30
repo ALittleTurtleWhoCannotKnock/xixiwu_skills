@@ -47,7 +47,7 @@ Resolve each relative resource reference from the source file containing it, not
 the Bot's working directory or an imported capability's UUID directory.
 Use inline execution for this run; do not alter the project's saved execution mode.
 If source files are inaccessible, report the exact access problem; do not guess their rules.
-Obtain human Spec confirmation; after that, Plan review and Todo splitting are delegated
+Obtain human Spec confirmation; after that, Plan review, execution-owner selection and optional Todo splitting are delegated
 within the confirmed Spec, followed by implementation and applicable verification.
 ```
 
@@ -63,7 +63,7 @@ For a missing conversation reference, use the Bot's own chat/history tools withi
 
 ## Separate host execution from engineering evidence
 
-PI-Bot's native job `completed` means the turn ended, including a turn that asked a Spec question. It is not the workflow Todo's `Status: resolved` or the Plan's human `Acceptance: accepted`. Read actual artifacts and validation results before advancing. The run.md checkpoint is coordination data; PI-Bot job/session records remain host execution data, not another Spec/Plan/Todo tracker.
+PI-Bot's native job completed means a turn ended, including a Spec question. It proves neither direct Plan/Todo engineering resolved nor human Acceptance accepted. Direct Plans resolve engineering only after all scoped checks and stay open for user acceptance; no Todo is required merely for host tracking. Read actual artifacts/evidence. run.md and host job/session records remain coordination/execution data, not a second authoritative tracker.
 
 For interrupted or uncertain work, inspect the native session, job/receipt, artifacts, and previous outputs before any retry. The recovery center's continue/retry operations require host confirmation and may repeat earlier side effects. The skill cannot waive this host approval or promise tool-level exactly-once recovery. Prefer resuming the existing Bot conversation after a normal Spec reply. See [recovery.js](https://github.com/vsd269/PI-Bot/blob/da54ae7f1cab7739691a3c4fc638101fa01fe120/src/recovery.js) and the [execution architecture](https://github.com/vsd269/PI-Bot/blob/da54ae7f1cab7739691a3c4fc638101fa01fe120/docs/EXECUTION_ENGINE_ARCHITECTURE.md).
 

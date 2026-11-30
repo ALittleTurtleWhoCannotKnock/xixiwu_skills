@@ -1,6 +1,6 @@
 ---
 name: flow-spec
-description: "Turn aligned requirements into a four-section product Spec with business flow, sequence flow, test seams, and module impact. Leave technical implementation decisions to /flow-plan."
+description: "Define confirmed product behavior in a four-section Spec: scenarios, rules, observable outcomes, acceptance examples and module boundaries. Ground flows and checks in actual requirements; leave implementation design to /flow-plan."
 ---
 
 # Flow Spec
@@ -21,6 +21,7 @@ Follow the target project's interaction and artifact languages from [language po
 4. **Identify affected and unaffected modules.**
 5. **Own product intent, not implementation.** Answer what to do, exclude, and assign. Libraries and implementation choices belong to `/flow-plan`.
 6. **Examine significant decisions before recording them.** Briefly steelman disputed product choices: restate intent, examine both directions, and identify decisive variables before filling the key-decision table. Apply the global AGENTS.md significance criteria: cross-module impact, alternatives, non-goals, architectural conflict, user-visible behavior, or irreversibility.
+7. **Specify behavior, not feature slogans.** For each owned scenario, identify actor/entry, prerequisites, inputs/actions, applicable rules, observable result/state and important failure/exit behavior. Explain exact conditions behind diagram labels such as “valid” or “failed”. Include relevant confirmed limits, permissions and compatibility constraints; do not invent defaults, thresholds, retries or product policy to complete a template.
 
 ## Workflow
 
@@ -67,14 +68,16 @@ Cover the feature's main external behavior. Add another boundary only for a dist
 
 ### Step 3: Draft the Spec
 
-Use the four-section structure below. Follow `_agents/diagram-guide.md`: put a business `flowchart` in the approach, showing entry, user actions, branches, and outcomes; use `sequenceDiagram` for cross-participant calls. Keep module impact as prose. Wrap diagrams in fenced `mermaid` blocks.
+Use the four-section structure below, expanding actual decisions and mechanisms of the user journey rather than filling every topic mechanically. State each rule once, using stable requirement/scenario references where Plans or checks need traceability. Tables may organize precise rules; prose must still explain how the journey and branches work. Reuse existing requirement IDs rather than creating competing numbering.
+
+Follow `_agents/diagram-guide.md`: put a business `flowchart` in the approach and a `sequenceDiagram` for participant interactions. Ground branches in the written rules. Sequence participants express actual product responsibilities; use an endpoint/contract only when already established or explicitly confirmed. New API/schema/library/transaction choices belong to Plan. Keep module impact as prose and diagrams in fenced `mermaid` blocks.
 
 The template illustrates structure; localize human-readable prose under the language policy while preserving protocol fields.
 
 ````markdown
 ## 问题陈述
 
-[一段话描述要解决的问题，包含用户痛点和业务价值]
+[Who faces what problem, in which current situation; explain the intended observable improvement and its business value.]
 
 ## 非目标
 
@@ -83,27 +86,22 @@ The template illustrates structure; localize human-readable prose under the lang
 
 ## 方案概述
 
-[高层方案描述，不涉及具体实现细节]
+[Explain the user journey from entry to outcome. Identify actors, prerequisites/permissions, inputs and results. Cover the relevant states and exception/exit behavior; leave technical realization to Plan.]
+
+### 行为与业务规则
+
+[State actual conditions, limits, precedence and state transitions, using concise prose or a table. For a failure, say what the user observes, what state/data remains, and what action is allowed next. Include confirmed nonfunctional/compatibility constraints where relevant; identify unanswered material questions instead of inventing values.]
 
 ### 功能流程图
 
-[使用业务动作、条件和结果画出已确认的功能路径，包含主流程和关键异常/退出分支。
-不把服务、数据库或文件的依赖关系当作功能流程。示例：]
+[Draw the confirmed main path and important exception/exit branches. Refer to precise written rules; do not invent a retry policy or draw file/service dependencies as business actions. Structural example only:]
 
 ```mermaid
 flowchart TD
-    start([开始]) --> input[用户填写评论]
-    input --> check{内容符合要求?}
-    check -->|否| invalid[提示修改内容]
-    invalid --> input
-    check -->|是| publish[发布评论]
-    publish --> result{发布成功?}
-    result -->|是| visible[显示新评论]
-    result -->|否| failed[显示失败原因]
-    failed --> retry{用户选择重试?}
-    retry -->|是| publish
-    retry -->|否| done([结束])
-    visible --> done
+    entry([已确认的入口]) --> action[用户动作]
+    action --> rule{明确的业务条件}
+    rule -->|满足| result[可观察结果与状态]
+    rule -->|不满足| exception[已约定的提示与后续去向]
 ```
 
 ### 测试边界（Seams）
@@ -117,18 +115,20 @@ flowchart TD
 |-------|------|------|------|
 | [决策] | A/B/C | [选择] | [理由] |
 
+### 验收场景
+
+[Give concrete input/precondition → action → observable outcome examples for the main path, relevant boundaries and important exceptions. Reference the rules instead of repeating them. State expected values/states or an objective check, not “works correctly” or “tests pass”. A Given/When/Then format or compact case table is sufficient. These are product acceptance facts; mutable Acceptance state stays at its single owner.]
+
 ### 端到端调用时序图
 
-[用 mermaid sequenceDiagram 画出本 feature 的端到端调用流。
-用 ->> 同步、-->> 返回、-) 异步。示例：]
+[Show the actual interaction order and observable response, including important failure paths. Use ->> for synchronous calls, -->> for returns and -) for asynchronous messages. Structural example only; replace participants/actions with grounded facts:]
 
 ```mermaid
 sequenceDiagram
-    frontend->>backend: POST /posts/:id/comments
-    backend->>auth: 校验登录态
-    auth-->>backend: 通过
-    backend->>database: 写入
-    backend-->>frontend: 201 + json
+    participant user as 用户
+    participant product as 功能责任方
+    user->>product: 已确认的动作与输入
+    product-->>user: 约定的结果或失败状态
 ```
 
 ## 模块影响
@@ -141,6 +141,8 @@ sequenceDiagram
 ````
 
 ### Step 4: Save
+
+Before presenting the Spec for confirmation, walk each important scenario through its rules, diagrams and acceptance examples. Check that another reader can determine the expected behavior without choosing missing business policy, that examples do not contradict rules, and that affected/unaffected boundaries agree. A draft may visibly retain unresolved questions; do not claim it is confirmed or unblock dependent planning until material product decisions and validation boundaries are actually resolved. Scale detail to the feature; no empty sections or invented alternatives just to fill the template.
 
 Read `docs/agents/issue-tracker.md`; if missing, request `/flow-init`. Follow its paths/formats: locally `.scratch/<feature-slug>/spec.md` with a kebab-case feature slug derived from the requirement; remotely use the declared GitHub/GitLab tool.
 
@@ -161,8 +163,8 @@ When declined, skip generation and HTML navigation entries. Preserve any existin
 
 ### Step 5: Confirm
 
-Present the Spec summary and source reference, plus the validated HTML path/real published URL when requested. Report any incomplete generation or unverified preview accurately. Opening a page is not approval; proceed after user confirmation.
+Present the actual Spec reference, its main behavior/rules, acceptance examples, boundaries and any unresolved questions, plus the validated HTML path/real published URL when requested. Report incomplete generation or unverified preview accurately. Opening a page is not approval; proceed after user confirmation of the saved content and applicable test boundaries.
 
 ## Outputs and next stage
 
-Produce a structured Spec with business flow, test seams, sequence flow, and explicit module boundaries/impact, plus an HTML reading view only when requested. After confirmation, use `/flow-plan` for the technical choices, implementation path, risks, and approval, then `/flow-todo` for execution details.
+Produce a reviewable product-behavior design with rules, acceptance examples, flows, seams and module boundaries, plus optional HTML. After confirmation, `/flow-plan` prepares an implementation-ready design. Its approved scope normally proceeds to `/flow-do`; `/flow-todo` is used only when separate execution records are needed.

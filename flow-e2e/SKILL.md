@@ -15,7 +15,7 @@ If the user explicitly asks to add maintained regression tests or set up an E2E 
 
 ### Step 1: Recover the feature and test scope
 
-Read the recent `/flow-do` handoff, completed Todo, and relevant current Plan/Spec. Reuse their routes, criteria, agreed checks, and authorization. For “test locally once” after Do, default to the just-completed feature's main user path and relevant failure/boundary states, not the entire product.
+Read the Do handoff and current Plan/Spec, plus actual Todos only when used. A direct Plan may have completed implementation while its engineering Status stays claimed pending this required verification. Reuse scoped routes/criteria/checks/authority; no Todo is needed to start the pass. Default to the selected feature's main path and relevant failure/boundary states, not the entire product.
 
 Briefly state the selected paths and assumptions, then proceed. Do not ask the user to repeat known scope or approve routine startup and browser actions already requested. Ask only for missing information that prevents a meaningful or permitted check, such as an unresolved target, required login, or ambiguous product behavior. Preserve explicitly required checks; incomplete engineering checks cannot be replaced by a browser smoke pass.
 

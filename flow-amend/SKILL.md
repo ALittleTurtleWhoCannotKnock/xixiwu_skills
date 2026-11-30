@@ -1,6 +1,6 @@
 ---
 name: flow-amend
-description: "Handle confirmed changes to an implemented feature with an incremental Spec version, scoped updates to affected Plans and follow-on Todos. Preserve independent unaffected Plans and check whether the change requires redesign."
+description: "Handle confirmed implemented-feature changes with an incremental Spec and scoped Plan updates, followed by direct execution or optional Todos. Preserve unaffected work and assess whether redesign is needed."
 ---
 
 # Flow Amend
@@ -129,17 +129,19 @@ The current entry must reference this confirmed Spec. Before writes, reread the 
 
 ### Step 5.5: Update affected Plans in place
 
-For each affected scope, reuse its actual Plan file/issue and qualified packages:
-- Revise the decisions, paths/anchors, risks and simple-Todo decomposition caused by the change. Preserve history and target-creation phases; do not renumber unrelated packages.
+For each affected scope, reuse its actual Plan file/issue and any referenced design groups:
+- Revise the implementation mechanisms, anchors, risks and engineering checks caused by the change. Preserve history and target-creation phases; do not renumber unrelated groups or reduce the update to a feature summary.
 - Bind the changed scope to the confirmed new Spec version. Synchronize authorized Parent/navigation changes under the same-feature fresh-read rules; do not force a foreign parent or move historical Todos.
 - Add a brief version/change reason. Review new technical choices under actual user/delegated authority; changed scope does not inherit unrelated approval automatically.
 - Reset acceptance only for changed functional items, retaining their prior user evidence. Preserve peer approval, accepted scope and completed Todos. Reference-only navigation updates do not reset those states.
 
 For unaffected Plans, record the scope/contract comparison in the current change entry and leave their implementation decisions, approval/acceptance and Todos intact. Do not reopen, re-review or recreate their work merely for the global Spec version bump. A genuinely new independent scope may add a Plan using AI-selected boundaries or the user's explicit count/grouping; do not duplicate or overlap existing current scopes. Repartitioning active/claimed work needs actual ownership reconciliation, not a silent reparent.
 
-New Todos belong to the particular affected/new Plan and its P<N>. Keep approaches in each body; comments hold discussion/evidence.
+Choose the affected scope's execution owner under the shared rules. Existing current Todos/claims stay authoritative. With no conflicting current tasks, an approved increment may execute directly; preserve prior evidence/history and initialize only its new engineering work. Unaffected Plan Execution/Status/approval/acceptance remain intact. Optional Todos belong to the actual Plan and any relevant existing group; comments do not become a second design master.
 
-### Step 6: Add follow-on tickets
+### Step 6: Prepare follow-on execution
+
+For direct execution, update only the affected approved Plan's engineering record to ready with its new scope/checks and real blockers; retain previous completion evidence as history. Do not create a Todo or embed a detailed task list merely for the version increment. For separate work records, use flow-todo and the rules below. Never switch owners to evade an existing claim or failed check.
 
 Continue local numbering after the highest Todo across the feature, not separately per Plan. Remotely use returned IDs. Backlink each new Todo only in its actual owning Plan/INDEX branch, start ready and preserve historical resolved work.
 
@@ -157,13 +159,13 @@ A new Todo's Parent is its actual Plan or declared fallback, not the old Todo it
 
 ### Step 7: Hand off to implementation
 
-Use flow-do for verified eligible Todos in the affected/new Plans. It follows each exact owner, qualified package and applicable scope/version. Unaffected independent Plans can continue under their valid provenance; do not require them to wait for this changed Plan's review or implementation.
+Use flow-do for eligible direct Plans or actual Todos, with exact scope/version, relevant design and checks. Preserve any existing qualified groups. Unaffected independent Plans continue under valid provenance without waiting for this changed scope.
 
 ## Outputs
 
 - A locatable incremental Spec version and updated current-version/evolution entry.
 - A complete current Plan registry with only affected scoped artifacts changed and any justified new independent Plan added.
-- New, sequentially numbered tickets with distinct Spec/Plan provenance.
+- A prepared direct engineering record or only the required new Todos, preserving feature-wide numbering and exact provenance.
 
 ## Boundaries and related stages
 

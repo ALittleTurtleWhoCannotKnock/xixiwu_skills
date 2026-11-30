@@ -5,19 +5,31 @@ Workflow skills and the implementer share these field formats/default semantics.
 Resolve interaction/artifact preferences from the target repository's language.md using the supervisor-supplied or adapter-appended policy (`_agents/language-policy.md`). Ordinary work may use a temporary fallback for missing preferences, without saving inferred defaults.
 
 <a name="执行任务与Todo"></a>
-## Prepare simple Todos before dispatch
+## Prepare bounded execution before dispatch
 
-The main decomposition is **Spec → one or more independent Plans → simple Todos**. A Plan owns an independently deliverable scope; each Todo owns one clear engineering result within that Plan. A Todo need not deliver every application layer or a complete user-facing feature on its own. If it still mixes several difficult results, refine it into simpler Todos instead of leaving the main decomposition to the executor. Ordinary coding steps remain inside a Todo, and related small Todos may share an assignment/session; no extra task-document layer is required.
+The default path is **Spec → one or more independent Plans → Do**. A Plan owns an independently deliverable scope and enough technical design to start development. Create separate Todos when independent ownership, dependencies, recovery, host tracking or the user's request requires them. A Todo owns one bounded engineering result; it need not span every layer. Ordinary coding steps stay local; no extra task-document layer is required.
 
 Before dispatch, the planning owner or stage supervisor prepares enough detail for the executor to identify:
-- the concrete result it must produce, including the part of the parent Todo it covers;
+- the concrete result it must produce and the exact Plan or Todo scope it covers;
 - the available inputs, settled rules, prerequisites and relevant current code/Plan references;
 - the permitted change boundary and what remains outside this task;
 - the checks or examples that establish this task's completion.
 
 The executor still chooses routine local coding details. It should not receive an undivided feature goal that requires it to clarify product policy, choose the architecture, decompose the work and implement everything in the same assignment. If an unknown can change the task's inputs, approach or scope, first assign a focused investigation, then have the appropriate decision owner settle it before dependent implementation. Routine source lookup within a settled task stays with the executor.
 
-Split until the next action and result are clear, not to a fixed number of tasks, files or functions. Ready related tasks may execute together without returning to the Flow Agent after every internal step; independent groups still require actual host/working-directory support for parallelism. Completing an execution task proves only its assigned scope. Resolve a Todo only after its full engineering criteria, required checks, review and deliverables pass.
+Prepare until the next action and result are clear, not to a fixed number of tasks, files or functions. Related work may execute together without returning to the Flow Agent after every internal step; independent groups still require actual host/working-directory support for parallelism. Completing a partial assignment proves only its assigned scope. Resolve its engineering owner only after that owner's full criteria, required checks, review and deliverables pass.
+
+<a name="Plan直做与可选Todo"></a>
+## One execution owner per scope
+
+- Record `Execution: direct` or `Execution: todos` on a new/touched Plan. Prefer direct execution when its settled scope can stay with one supervising owner. Use Todos for separately assigned/tracked results, actual dependencies, required host work items, or an explicit user request. Session length alone does not require more documents. This is an artifact-level choice, not a new global configuration or approval round.
+- **Direct:** the Plan owns engineering `Status:`, optional `By:`, real `Blocked by:`, its required completion checks and a short current evidence/pending-work record. Use the tracker's state vocabulary. Initialize ready only after applicable technical approval; never reset an existing claim or completed work on a rerun. Approval (`**状态**`) and human `Acceptance:` remain separate. No Todo file/issue or self-referential `Plan:` is needed.
+- **Todos:** individual Todos own their Status, claims, criteria and evidence. The Plan holds design, validation strategy and a light index of actual task links/scopes, not copied task bodies, cases, statuses or logs. Reuse the declared tracker's existing work items; do not create a second master in a host or local directory. Packages P<N>, when useful or already present, group technical design; they are not a compulsory second task decomposition.
+- Existing applicable Todos/claims/blockers remain authoritative. A direct marker overlapping their unfinished scope is a conflict, not permission to bypass them. Changing ownership needs explicit reconciliation of current work, claims and evidence. Preserve historical records; do not bulk-migrate artifacts to adopt this convention.
+- For a legacy Plan without Execution, follow its actual applicable Todos when present. With none, planning may prepare direct execution from the approved design and known checks; a read-only query only reports the available evidence/missing setup. Historical Todos from a superseded scope/version do not alone force new Todo creation. An already completed scope is not unfinished merely because the new field is absent.
+- A direct Plan reaches resolved only after **all its scoped engineering checks**, including required integration/browser checks, review and artifacts pass. If implementation passes but required verification remains, keep it claimed with the pending checks and handoff evidence; do not redispatch completed implementation. Long logs stay in existing test/host artifacts, linked from a compact current record.
+- Native closure depends on artifact purpose: a Todo closes after engineering completion; a Plan also owns human functional acceptance and stays open/review-pending until applicable user acceptance and closure authority. A resolved direct Plan that is still open for acceptance is expected, not a Todo closure-sync failure. Native host execution tasks follow their own lifecycle and do not imply Plan acceptance.
+- Dispatch only the assigned scope, relevant design/Spec rules and verifiable source references. Read further linked content as needed; do not pack all Plans, Todos and historical logs into every assignment. Preserve complete authoritative artifacts and mandatory checks.
 
 <a name="Spec与多个Plan"></a>
 ## Spec to independent Plans
@@ -25,7 +37,7 @@ Split until the next action and result are clear, not to a fixed number of tasks
 - When a Plan is needed, choose one or more peer Plans from the confirmed Spec's functional boundaries, coupling, change scope and independent verification. Keep a simple/coupled requirement in one Plan; split a complex requirement when it has independently deliverable scopes. Explain the chosen count and boundaries briefly, without adding a separate count-approval round.
 - An explicit user count or grouping takes precedence over the AI's preferred split. Produce that many actual Plan artifacts, not one Plan containing that many P<N> packages. If the count/grouping conflicts with complete coverage, nonempty scopes or independence, explain the concrete conflict and ask before choosing an alternative; do not silently change the number, omit work or create empty Plans.
 - Peer Plans collectively cover the confirmed implementation scope without duplicate ownership. Each must be implementable and verifiable from the agreed baseline/stable existing contracts, without another new peer Plan's output as a prerequisite. Do not split frontend/backend/testing phases into nominally independent Plans. Resolve shared-contract changes and overlapping mutable boundaries before claiming independence; do not hide cross-Plan coupling in Todo blockers. Independence does not bypass runtime locks, shared-file conflicts or Git permissions.
-- Each Plan records `Parent:` (the Spec), `Spec:` (its applicable version), and `Scope:` (the owned requirement/acceptance subset, using actual criteria or section references). It owns its technical review, Todos and scoped functional acceptance. A legacy singleton without Scope may cover the whole Spec when unambiguous. P<N> is internal to one Plan; always qualify it with the Plan file/issue.
+- Each Plan records `Parent:` (the Spec), `Spec:` (its applicable version), and `Scope:` (the owned requirement/acceptance subset, using actual criteria or section references). It owns technical review, the selected execution path and scoped functional acceptance. A legacy singleton without Scope may cover the whole Spec when unambiguous. Optional P<N> is internal to one Plan; qualify it with the Plan file/issue.
 - The Spec lists current Plan references and scopes under `Plans:`; legacy singleton `Plan:` remains valid. Read both forms and deduplicate by actual identity; conflicting listings require reconciliation. Reuse an existing Plan by its Spec identity and scope, not only by title/count. Re-running planning does not create duplicates; a requested repartition must account for existing scopes, claims and completed work before changing ownership.
 - When Plan writers run separately, each owns its scoped body; designate one coordinator to merge the Spec/INDEX Plan list from fresh sources without losing peer references. Do not let concurrent writers replace the registry with only their own Plan.
 - Change only affected Plan decisions, approval/acceptance and Todos. An unaffected Plan may retain an earlier Spec binding when the current confirmed change record explicitly proves its scope/contracts remain unchanged; an older version alone is neither invalid nor sufficient evidence of validity. Navigation-only reference updates do not reset review or acceptance. Historical Todo versions/states are not rewritten merely because another Plan changed.
@@ -47,14 +59,14 @@ Read the tracker declaration. Each artifact has one current authoritative store:
 |----------|---------------|----------------------|
 | Spec | `.scratch/<feature>/spec.md` or version file | Spec issue under the declared version convention |
 | Plans | Existing singleton `plan.md`; new peer scopes use `.scratch/<feature>/plans/<scope-slug>.md` | One independent issue per Plan/scope, current approach in its body |
-| Todo | `.scratch/<feature>/issues/<NN>-<slug>.md` | One independent issue each |
+| Optional Todo | `.scratch/<feature>/issues/<NN>-<slug>.md` | One independent issue each when separate execution tracking is needed |
 
-Execution artifacts are **Todos (待办)**. Use `Todo`/`Todos` in new titles, document headings, Plan lists, INDEX navigation, and status reports. Internal references to a “ticket” mean this same artifact; existing paths, protocol fields, state values, and `per-ticket` configuration remain unchanged.
+Separate execution artifacts are **Todos (待办)**. Use `Todo`/`Todos` in their new titles, headings, Plan indexes and status reports; a directly executed Plan keeps its Plan identity. Internal references to a “ticket” mean a Todo. Existing paths, state values and `per-ticket` configuration remain compatible.
 
 Legacy `[Ticket]` titles, `ticket` type labels, and Ticket-based tracker examples remain readable aliases, not the naming for new Todos. Match existing work by provenance and scope, including both `todo` and legacy `ticket` results when filtering by type and deduplicating by issue identity. Reuse matching items without bulk-renaming/relabeling history or recreating issues to adopt the new name.
 
 - Remote titles may use `[Plan] <Feature> — <Scope> 实施蓝图`. Each Plan's `Spec:` identifies its applicable version; the Spec backlinks all current Plans, and each Plan lists only its own Todos. Reuse the same artifact for the same scope rather than duplicating it.
-- Tickets separate Spec version from qualified Plan/package identity. Local examples: `Plan: plans/import.md#P1` or legacy `plan.md#P2`; remotely `Plan: #101 / P1`, with full URLs across repositories. P1 in another Plan is a different package, not the same execution source.
+- Todos separate Spec version from the actual Plan identity. Use `Plan: plans/import.md` or the real remote issue; add a relevant existing P<N> when useful, e.g. `plans/import.md#P1`, legacy `plan.md#P2`, or `#101 / P1`. Do not invent packages just to satisfy a reference. P1 in another Plan is a different design group.
 - Keep the remote current plan out of Spec comments and avoid a second local master. Comments hold discussion, approval evidence, and change reasons; the body holds the approach and `**状态**: 待 review` or `**状态**: 已批准（日期）`.
 - Native open/closed does not establish plan approval or remove execution restrictions. Read the stamp and actual authorization.
 - `/flow-amend` updates the same affected Plan artifacts, not plan-vN, preserving unaffected scopes. A confirmed new independent scope may add a Plan under the count/grouping rules. Retain the Spec-version convention; issue numbers do not determine versions.
@@ -65,7 +77,7 @@ Optional Spec HTML is a derived reading snapshot; `/flow-spec` asks per invocati
 <a name="归属层级与列表展示"></a>
 ## Ownership and navigation
 
-Default hierarchy: **Spec → Plans (1:N) → Todos (1:N per Plan)**. Link an explicitly identified Epic above the Spec, without manufacturing an extra parent. Parent identifies direct ownership, Spec the applicable version, Plan the specific approach/package, and Blocked by execution dependencies; they are distinct. Each Todo has one direct Plan owner, not every Plan in the feature.
+Default hierarchy: **Spec → Plans (1:N) → optional Todos**. Direct execution ends the artifact tree at its Plan; zero Todos is valid. Link an explicitly identified Epic above the Spec without manufacturing another parent. Parent identifies ownership, Spec the applicable version, Plan the actual approach/optional design group, and Blocked by execution dependencies. Each Todo has one direct Plan owner.
 
 | Artifact | Parent reference |
 |----------|------------------|
@@ -78,7 +90,7 @@ Infer missing legacy Parent only from explicit Plan/Spec and label the inference
 ### Local files
 
 - Retain flat spec*.md, existing plan.md and issues/<NN>-<slug>.md. New peer scopes may use plans/<scope-slug>.md; do not move old artifacts or create P<N> package directories merely to mimic the tree. Metadata paths remain feature-relative; Markdown links resolve from their containing file.
-- Create/update feature INDEX when the first Spec or Todo is saved, then synchronize touched relationships. List every current Plan with its own nested Todos and applicable Spec provenance, preserving history. Continue Todo numbering across the feature to avoid per-Plan collisions. P<N> is internal grouping, not another parent or a substitute for a separate Plan.
+- Create/update feature INDEX when the first Spec or execution artifact is saved, then synchronize touched relationships. List every current Plan, any actual nested Todos and applicable Spec provenance, preserving history. Continue optional Todo numbering across the feature. P<N> is internal grouping, not another parent or a substitute for a separate Plan.
 - INDEX Markdown links are relative to INDEX and must locate real files. Missing/intentionally omitted artifacts use none/reason rather than placeholders or broken links. Label historical versions/tickets; all tickets on one Plan are not necessarily the current execution layer.
 - INDEX is navigation/current-version provenance, not copied plan text, ticket Status, or approval. Read state from originals. Reread relevant references before writes and report concurrent conflicts rather than overwriting.
 - Root `.scratch/README.md` links features to their INDEX, preserving other notes. Legacy work without INDEX may link its directory. Queries do not create indexes.
@@ -141,7 +153,7 @@ Blocked by: 01-prefactor
 
 - Parent is direct ownership, not a blocker; an absent Plan does not force creating one.
 - Spec identifies its version. Local paths are feature-relative; remote references identify the authoritative version.
-- Plan identifies the file/issue plus package, independently of Spec provenance.
+- Plan identifies the actual file/issue, optionally its existing package, independently of Spec provenance.
 - Blocked by lists ticket numbers/names/issue references, or none, including explicit external conditions.
 - Small changes may declare Spec/Plan none with reasons. Put omitted boundaries, technical decisions, seams, and criteria in the confirmed ticket rather than requesting nonexistent documents.
 - `**验证方式**` records strategy, existing test locations, or commands. For old tickets choose/record applicable validation; non-runtime changes may mark the seam inapplicable with a reason.
@@ -175,11 +187,11 @@ New trackers default to ready/claimed/resolved/parked and `ready → claimed →
 |-------|---------|-------------------------------|
 | ready | Available | No |
 | claimed | Executing, or required checks failed/unrun | No |
-| resolved | Implementation, required engineering checks, review, and deliverables pass; auto-close without human functional acceptance or Git confirmation | Yes |
+| resolved | The execution owner's implementation, required engineering checks, review and deliverables pass; closure follows artifact purpose | Yes |
 | parked | Awaiting an external condition/decision | No |
 
 - The main session checks evidence and resolves automatically; executing children only report. Keep failed/unrun checks, incomplete scope, or blocking review findings claimed (or declared parked for an external block). Do not transfer engineering failures into upper acceptance to justify closing.
-- Locally Status resolved plus evidence is closure. Remotely synchronize the body, close, and reread state. GitHub may use [`gh issue close <引用> --reason completed`](https://cli.github.com/manual/gh_issue_close) or a supported equivalent. On permission/network failure, distinguish engineering complete from native closure unsynchronized; never claim success, reimplement passed code, or retry indefinitely.
+- For a Todo, local Status resolved plus evidence is closure; remotely synchronize its body, close, and reread state. GitHub may use [`gh issue close <引用> --reason completed`](https://cli.github.com/manual/gh_issue_close) or an equivalent. On failure, report engineering complete/closure unsynchronized without reimplementing or retrying indefinitely. For a direct Plan, resolved records engineering completion only; keep its acceptance owner open/review-pending under the direct-execution rules.
 - Resolved releases ticket dependencies, but explicit external validation/publication/delivery conditions remain separate. Deferred commits do not block closure; record branch/worktree and committed/uncommitted facts rather than calling closure publication.
 - Code-complete is legacy compatibility only. Preserve its declared dependency semantics and require evidence. Before adopting this flow, align the current repository's completion declaration; then verify this ticket and finish it. Do not bulk-migrate history or close from the old value alone. `/flow-status` never writes.
 - Commit/push still needs explicit authorization; its checkpoint is not a ticket-closure gate. A later cleanup/regression may reopen affected engineering tickets with reasons and dependency review, not merely because human functional acceptance is pending.
@@ -190,11 +202,11 @@ New trackers default to ready/claimed/resolved/parked and `ready → claimed →
 - Human acceptance for a Todo belongs to its owning Plan's scope, otherwise the current Spec. Multiple Plans own separate acceptance subsets and may be reviewed/accepted independently; one blocked Plan does not undo another's accepted scope. Each acceptance item has one mutable owner. The Spec links these entries and derives overall coverage; retain genuinely Spec-wide integration/acceptance items there without duplicating Plan-owned states. When both are intentionally omitted, keep human follow-up in an existing feature record/report.
 - Each owner records `Acceptance: pending / accepted / changes-requested`, its scoped items, Todo links and actual user evidence. Technical approval, a requested Plan count and Git authorization are not functional acceptance. Transfer only the corresponding Spec-owned items when a Plan takes ownership; preserve records and leave links, not duplicate independent states. A user review may cover several Plans explicitly without requiring a separate conversation per Plan.
 - Hand off human experience/functional-device checks with their source tickets and unverified facts. Do not move failed/unrun automated, integration, or explicitly required engineering-device checks upward under another name. Report engineering and human acceptance independently.
-- For each Plan, its own Todos resolved means scoped engineering completion, not automatic acceptance or peer/Spec closure. Only actual user functional acceptance plus relevant engineering completion records accepted at that owner. Close/verify that scoped acceptance issue separately; the whole Spec still needs full coverage, distinct global checks and applicable user/closure authority.
+- For each Plan, verify its direct engineering record or applicable Todos plus required Plan-wide checks. Zero Todos, resolved children or a resolved direct Plan do not establish human acceptance or peer/Spec closure. Only actual user functional acceptance plus engineering completion records accepted at that owner. Close/verify that scoped acceptance issue separately; the Spec still needs full coverage, distinct global checks and applicable user/closure authority.
 - User-reported issues record changes-requested at the affected scope. Add scoped follow-on work or reopen a specific regression, not all historical Todos. /flow-amend resets only changed acceptance scope while retaining prior evidence; verify unchanged-scope provenance before carrying other Plans forward. Counts or all child issues closing do not alone authorize closing the whole Spec.
 - `/flow-status` reports engineering progress, native closure sync, and acceptance separately. Missing Acceptance/evidence remains unknown; child counts, approach approval, Git activity, or closed parents do not prove user acceptance. INDEX remains navigation only.
 
 <a name="改动规模与输入"></a>
 ## Change size and inputs
 
-Regular features use Spec for product boundaries, approved plan for technical approach, and tickets for execution/engineering criteria. A confirmed small ticket may intentionally omit Spec/Plan and contain those decisions itself; skip absent plan-anchor checks but preserve required validation. Tiny unticketed work still leaves an existing-document/changelog record rather than requiring the full pipeline.
+Regular features use Spec for product behavior and an approved Plan for implementation design, followed by Do. Todos are optional execution records chosen by ownership/tracking needs rather than a size quota. A confirmed small Todo may intentionally omit Spec/Plan and contain those decisions itself; preserve this path and its checks. Tiny unticketed work still leaves an existing-document/changelog record.

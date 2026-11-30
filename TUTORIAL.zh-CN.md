@@ -2,7 +2,7 @@
 
 [English](./TUTORIAL.md) | **简体中文**
 
-一套你自己的开发流程：流程初始化 → 需求澄清 → 规格定义 → 方案规划 → 任务拆分 → 实现与验证，外加调试、清理、契约、会话导出等辅助技能。跨 Pi / Codex / Claude Code 通用。
+一套你自己的开发流程：流程初始化 → 需求澄清 → 规格定义 → 方案规划 → 实现与验证，按需使用独立 Todo，外加调试、清理、契约、会话导出等辅助技能。跨 Pi / Codex / Claude Code 通用。
 
 > 本手册是叙事走查。每个技能的**权威定义**以对应的 `SKILL.md` 为准；执行型子 agent 的**执行逻辑**以 `_agents/*.prompt.md` 为准。
 
@@ -23,11 +23,12 @@
     ↓
 /flow-spec       规格定义
     ↓
-/flow-plan       方案规划（人工审）
+/flow-plan       可直接开发的实施设计，经适用批准
     ↓
-/flow-todo       任务拆分
-    ↓
-/flow-do         实现与验证
+/flow-do         执行并验证直做 Plan 或实际 Todo
+
+按需使用 /flow-todo 创建独立执行记录。
+
     └─ 涉及后端端点 → /flow-api（接口契约提取）
 ```
 
@@ -42,8 +43,8 @@
 | 需求在脑子里，怕 agent 理解错 | `/flow-clarify` | 对齐后的需求 + CONTEXT.md |
 | 需求已对齐，需要方案文档 | `/flow-spec` | spec（含 seams 分析 + mermaid 图），存入 tracker |
 | spec 已确认，需要确定技术路径 | `/flow-plan` | 技术决策、包分解、改动锚点与验证策略，经用户批准 |
-| plan 已批准，需要拆分执行 | `/flow-todo` | 带依赖关系的待办列表；单票小改动可明确省略 plan |
-| 待办已确认，开始写代码 | `/flow-do` | 可运行代码 + 测试 |
+| 需要独立执行归属／依赖／跟踪，或明确要求 Todo | `/flow-todo` | 有界独立任务；已就绪直做 Plan 可跳过此阶段 |
+| Plan 或实际 Todo 已批准、可开工 | `/flow-do` | 本范围验证后的代码、工程证据与独立功能验收入口 |
 | Do 完成，想本地启动后实际测一轮 | `/flow-e2e` | 浏览器操作与通过／失败／未测结果；默认不新增测试文件 |
 | 已实现 spec 有变动 | `/flow-amend` | spec-v(N+1) + 更新 INDEX + 新待办 |
 | 想查看当前进度 | `/flow-status` | 只读进度快照：阶段、Status、阻塞、下一步 |
@@ -181,42 +182,57 @@ Agent：明确了。嵌套层级限制？
 
 ### 产出
 
-- spec（含功能流程图、约定的 test seams 和调用时序图），存入 tracker
+- 产品行为规格：明确角色／前提、精确规则／状态／异常结果、可观察验收场景、流程／时序、测试边界和模块影响；重大未决产品问题保留待确认，图中标签不能代替明确规则
 - 本次明确需要时，额外生成 HTML 规格阅读版并报告实际验证结果；打开页面不代表规格已获批准
 
 ---
 
 ## 阶段 2.5：方案规划 — `/flow-plan`
 
-spec 确认后，把技术决策、实现路径与风险在 plan 中确定，再拆执行票。
+Spec 确认后，形成开发可沿其直接实施的技术设计，提前落实会影响产品行为或架构的决定。
 
 ```
 /flow-plan
 ```
 
-Agent 复用代码上下文，先判断 Spec 需要一个还是多个独立 Plan；用户指定数量／分组优先。每个 Plan 能从既有基线独立实现／验证，再拆简单工程 Todo。不能用前端／后端／测试阶段或 P1/P2 包编号冒充独立 Plan；数量与独立性冲突时说明后询问。本例展示单 Plan 的兼容路径 `.scratch/<feature>/plan.md`；多范围新文件用 `plans/<scope>.md`，远程每范围一个 Plan issue，方案保存在各自正文：
+默认由 AI 判断一个或多个独立 Plan；用户指定数量／分组优先，真实覆盖／独立性冲突先说明，不造空范围。各 Plan 从既有基线独立实现，不依赖另一新 Plan 的产出；P1/P2 只在有用时作为内部设计分组，不代替多 Plan。
 
-- 技术决策表：选项、选择与理由
-- 包分解 P1..Pn：交付物、技术路径、复用点和风险
-- 改动锚点：现有挂接点与目标态分别标明，说明由哪一阶段生成目标态
-- 全局验证策略，以及方案的批准状态
+每份 Plan 应说明：
 
-现有挂接点在开工前核实；目标态在负责生成它的待办/前置包完成后检查。plan 由你 review 批准后进入拆票，已有会话授权直接沿用。plan 就地维护，方法名不复制进待办。
+- 真实现状、可复用能力和选定的端到端实现路径。
+- 模块职责、数据／接口，以及相关状态、校验、一致性或失败处理机制；解释如何共同产生 Spec 约定的结果，不能只列组件。
+- 有依据的改动锚点、实施顺序、风险和完整工程检查，复用已有测试／fixtures；既有挂接点开工前核实，目标态在对应阶段完成后核实。
+- 本范围功能验收项及真实用户／委托技术批准；重大未决问题明确保留，不能让依赖它的实现先开工。
 
-每个 Plan 用 Spec:／Scope: 关联适用版本与负责范围，Spec 用 Plans: 列完整实际引用，旧单 Plan: 兼容。拆票后各 Plan 只列自己的 Todo，批准与范围内验收分别记录；评论不是现行方案主存，open/closed 不是批准。每个范围复用同一正文，不另存远程方案的本地副本。
+每范围复用同一产物：旧 `.scratch/<feature>/plan.md`、新 `plans/<scope>.md` 或独立远程 Plan issue。Parent 指向 Spec，Spec 标识适用版本，Scope 负责对应需求／验收子集；Spec 回链完整 Plans，旧单例兼容。远程正文是主存，评论仅留讨论／证据；保持真实本地／原生归属，只使用已配置 Project。
 
-Plan 的 `Parent:` 指向 Spec：本地更新同一 INDEX 的方案链接，GitHub 建立原生子 issue 并核对。tracker 已指定 Project 时加入同一个 Project，可用 View → Show hierarchy 查看层级；没有 Project 仍可继续普通 Issues 流程。
+### 直接执行或独立任务
 
-Plan 用独立的 `Acceptance: pending / accepted / changes-requested` 记录人工功能验收，方案的“已批准”不代表验收通过。工程票自动完成后，上层仍可 pending；只有用户实际确认功能验收通过才记录 accepted。没有 Plan 时由 Spec 承担同一职责，不维护两份状态。
+已批准 Plan 默认进入 Do。记录 `Execution: direct`，在适用批准后初始化工程 Status，明确范围／检查和真实阻塞。以下仅示意一份已经获准的直做记录：
+
+```markdown
+Parent: spec.md
+Spec: spec.md
+Scope: <actual owned requirement/acceptance references>
+Execution: direct
+**状态**: 已批准（真实批准来源／日期）
+Status: ready
+Blocked by: none
+Acceptance: pending
+```
+
+复制示例不代表草案已获批准。Status 仅是工程进度，Acceptance 是真实用户功能验收；全部必需 Plan 集成／浏览器检查通过才工程 resolved，Plan 验收单仍开放／待 review 直至用户验收。
+
+仅为独立分工／跟踪、依赖、宿主要求或用户明确要求使用 `Execution: todos` 与 flow-todo，沿用当前任务／领取。Plan 保留设计与轻量索引，任务明细、用例、状态和日志由各任务维护。派发提供本次范围、相关设计和可核验原文引用，执行者按需读关联内容，不把全部 Plan／历史塞入上下文。
 
 ---
 
-## 阶段 3：任务拆分 — `/flow-todo`
+## 阶段 3：按需拆分任务 — `/flow-todo`
 
 ### 何时进入
 
-- 阶段 2.5 完成，plan 已批准；或单票小改动已明确省略 plan
-- 工作量超过一个会话容量
+- 已批准 Plan 确实需要独立分工／跟踪、依赖、宿主工作项，或用户要求 Todo
+- 继续已有当前任务，或单票小改动明确省略 Plan；会话长度本身不强制增加文档
 
 ### 执行
 
@@ -263,8 +279,8 @@ Agent 会：
 
 ### 何时进入
 
-- 阶段 3 完成，待办已确认
-- 有可执行的待办（blocker 已解除）
+- 选定直做 Plan 或实际 Todo 已有适用批准，设计／范围／检查已明确
+- 真实工程 owner 的阻塞已解除；直做缺 Todo 不构成阻塞
 
 ### 执行
 
@@ -277,7 +293,7 @@ Agent 会：
 ```
 主会话                              子 agent（execution-mode=subagent 时）
   │                                       │
-  ├─ 1. 选待办（blocker 已解）          │
+  ├─ 1. 选直做 Plan／Todo（依赖已解）      │
   │      （多版本 feature 先读 INDEX.md     │
   │        核对 Spec 与本 Plan 适用范围/版本）│
   ├─ 2. 确认验证方式与已有测试落点         │
@@ -295,7 +311,8 @@ Agent 会：
   ├─ 4. 核对报告 ←────────────────────────┘
   │      （验收标准全满足？测试通过？）
   │      ├─ 涉及端点 → 生成本票必需契约
-  │      ├─ 工程检查与 review 通过 → resolved / 自动关票，更新依赖
+  │      ├─ owner 全部检查／review／产物通过 → resolved，Todo 关闭
+  │      ├─ direct Plan 仍缺必需验证 → claimed，交接剩余检查
   │      └─ 人工功能验收项 → Plan（无 Plan 时 Spec）
   ├─ 5. 提交节点（读 commit-strategy）
   │      ├─ 分派 /flow-simplify 清理
@@ -331,9 +348,11 @@ Agent 会：
 /flow-run 实现订单筛选与导出。Spec 跟我确认，后续方案和拆分由你决定，继续完成开发和验测。
 ```
 
-主 agent 读取已有配置、当前产物和新消息，从第一个未完成阶段继续。需求有实质歧义时追问；Spec 保存后给你确认。确认后自动评审技术 Plan、拆分与复用 Todo、按依赖执行 Do，Web 功能完成后调用 `/flow-e2e` 实际验测。工程票仍按规则自动关闭，Plan/Spec 的人工功能验收保持独立；提交、推送或部署需要对应授权。
+主 agent 读取已有配置、当前产物和新消息，从第一个未完成阶段继续。需求有实质歧义时追问；Spec 保存后给你确认。确认后评审可开发的 Plan，选择直接 Do 或实际所需任务，保留已有领取／依赖。派发只给相关设计与原文引用，已实现但必需验证未完时只派剩余检查，不重复开发；Web 路径由 flow-e2e 实际验证。工程票仍按规则自动关闭，Plan/Spec 的人工功能验收保持独立；提交、推送或部署需要对应授权。
 
-采用专职 Agent 时，由流程 Agent 统一与你沟通，按[通用角色协作协议](./flow-run/references/team-mode.md)派发：需求 Agent 执行 Clarify＋Spec，方案 Agent 执行 Plan＋Todo，开发 Agent 执行 Do／Debug／API，测试 Agent 执行适用验测。执行者只向流程 Agent 返回产物、问题和证据，不直接联系用户或通知下一位；流程 Agent 转达你的完整答复、核对当前项目与版本后再推进。具体工具名由宿主映射，不写入各阶段技能。
+在 Multica 需求主单中，先和流程队长讨论需求。它会给你一份范围摘要，等你确认后再派规格成员写 Spec。规格成员会直接给你已保存的版本，你可以在它的审稿线程提修改意见，或确认当前版本。它把你的确认交回队长，队长随后安排方案和开发，核实结果后统一说明已交付行为、剩余项、代码位置及验收入口。其他宿主可按[通用协作协议](./flow-run/references/team-mode.md)使用队长转达模式。
+
+队长派工后登记成员结果如何回到自己，再结束回合释放项目目录。原生小队使用成员或子单阶段回交；个人持有主单时，可为确切的成员运行设置一次性唤醒。执行日志中的 `waiting_local_directory` 表示下一轮已经入队。见 [Multica 回交说明](./flow-run/references/multica.md#collect-the-worker-result)。
 
 默认在此次 `/flow-spec` 调用中明确选择不额外生成 HTML；需要时在请求中说明。测试边界并入 Spec 的确认，技术方案和待办拆分记录为“授权自动规划”，不伪装成人工审核。涉及已确认产品范围的变更会回到 Spec 再确认；必要检查失败不能跳过。
 
@@ -368,13 +387,13 @@ Agent 从最近的 Do、Todo 和 Plan/Spec 提取本轮测试范围，启动或�
 
 **后端待办涉及对外端点时，由 `/flow-do` 触发（也可手动补生成）。**
 
-主会话确认该待办涉及的端点，分派 `contract-writer` 子 agent 从代码/测试提取契约，写入 `.scratch/<feature>/contracts/<ticket>.md`。每个字段必须溯源代码，不杜撰。前端 agent 据此联调。
+主会话确认实际直做 Plan／Todo 的端点，分派 contract-writer 从代码／测试提取契约。Todo 保留 `.scratch/<feature>/contracts/<ticket>.md`，直做使用 `contracts/plan-<plan-slug>.md` 并关联真实 Plan。每个字段必须溯源代码，不杜撰。前端 agent 据此联调。
 
 ### `/flow-amend` — 需求变更
 
 **已实现 spec 有变动时使用，不重走全流程。**
 
-只澄清变动部分 → 判断受影响范围的增量或重做 → 保存 Spec 版本及当前 Plan 注册引用 → 就地更新受影响的方案 → 续接其简单 Todo。未受影响 Plan 的实现、批准、验收和历史票保留，核对明确的沿用依据；新独立范围可新增 Plan，不以新版本名复制已有范围。业务流程与模块影响只改实际变化部分。
+只澄清变动部分 → 判断受影响范围的增量或重做 → 保存 Spec 版本及当前 Plan 注册引用 → 就地更新受影响的方案 → 准备直做工程记录或所需的可选 Todo。未受影响 Plan 的实现、批准、验收和历史票保留，核对明确的沿用依据；新独立范围可新增 Plan，不以新版本名复制已有范围。业务流程与模块影响只改实际变化部分。
 
 需要同步 Parent／Spec 导航时按同 feature、新鲜读取和实际授权处理，不因引用更新重置其他范围。旧票保留原版本和状态；INDEX／Spec 列全体适用 Plan 及各自 Todos。flow-status 逐 Plan 只读显示工程、关闭同步与验收，再汇总整个 Spec，不能从一个 Plan 的状态推断全体。
 
@@ -391,6 +410,8 @@ Agent 从最近的 Do、Todo 和 Plan/Spec 提取本轮测试范围，启动或�
 ---
 
 ## 端到端走查：博客评论功能
+
+本例有意使用独立 Todo 展示单独跟踪；直做 Plan 使用自身工程记录，无需 issues 目录。
 
 ```
 Day 1 上午            Day 1 下午            Day 2 上午            Day 2 下午            Day 3 上午
@@ -458,10 +479,10 @@ project/
 | 约束 | 说明 |
 |------|------|
 | 先初始化 | 没有 `docs/agents/*.md`，flow-spec/flow-todo/flow-do 会提示先跑 `/flow-init` |
-| 阶段顺序 | 常规 feature：clarify → spec → plan（批准）→ todo → do；小改动按共享约定明确省略 |
-| 产出物即输入 | spec → plan → 待办 → 代码；简化票包含被省略文档中的必要决策 |
+| 阶段顺序 | 常规 feature：clarify → spec → plan（批准）→ do；按真实执行跟踪需要使用 Todo，保留小改动省略路径 |
+| 产出物即输入 | Spec → Plan → 代码，按需使用真实 Todo；简化票承载明确省略的必要决策 |
 | 决策前置 | 产品边界在 spec，技术方案在 plan，票级工程条件在待办；人工功能验收集中到 Plan/Spec |
-| 状态与提交 | 本票工程工作通过即 resolved/自动关闭；功能 Acceptance 与提交授权分别记录，均不阻止票级完成 |
+| 状态与提交 | owner 全部检查决定工程 resolved；Todo 关闭，直做 Plan 保留待验收入口；Git 与用户 Acceptance 分别处理 |
 | 子 agent 边界 | 不提交、不跑 /flow-simplify、遇未授权决策停止并报告、报方向错误触发 Step 3.5 |
 | 绝不主动提交 | 任何阶段、任何 agent，未经你明确指示都把改动留在工作区 |
 | 配置可覆盖 | 四项配置按项目保存，单次明确要求可临时覆盖对应项 |

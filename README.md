@@ -2,11 +2,11 @@
 
 **English** | [简体中文](./README.zh-CN.md)
 
-A five-stage development workflow plus debugging skills, shared across Pi, Codex, and Claude Code.
+Development workflow and debugging skills, shared across Pi, Codex, and Claude Code.
 
 [User guide](./TUTORIAL.md) · [Architecture](./architecture.md) · [Contributing](./CONTRIBUTING.md)
 
-Break complex requirements into **Spec → independent Plans → simple Todos**. The AI chooses the number of Plans from functional boundaries and coupling; a simple requirement may need only one. Explicit user counts or groupings take precedence. Each Plan can be implemented and verified independently, then split into engineering Todos with clear inputs, results, boundaries, and checks. Related small Todos may share an execution batch, while completion is assessed separately for each Todo.
+The default path is **Spec → independent implementation-ready Plans → Do**. AI chooses Plan count from functional boundaries/coupling; user counts or groupings take precedence. Each Plan can be implemented and verified independently. Create separate Todos only for independent assignment/tracking, dependencies, host requirements or the user's request; preserve existing tasks/claims. Related work may share context/checks while each engineering owner is verified separately.
 
 > **Global rule: never commit or push proactively.** Unless the user explicitly asks to commit or push, every stage and agent, including the main session and sub-agents, leaves changes in the working tree. Committing always requires a human checkpoint.
 
@@ -41,7 +41,7 @@ The installer reads the current CLI workspace by default. For a target in anothe
 
 The unified package is built deterministically from the maintained `flow-*` skills, shared rules, resources, and role documents. Building it does not modify those sources. Internal entry points become ordinary documents to support hosts that discard nested `SKILL.md` files. Only one `dev-flow` workspace Skill is needed; stage instructions are still loaded on demand. To import through Multica's local-file interface, first build the archive with `python3 -B adapters/package_bundle.py --output dist/dev-flow.skill`.
 
-Available roles are `flow`, `requirements`, `planning`, `development`, and `verification`: [Flow](./roles/flow.md), [Requirements](./roles/requirements.md), [Planning](./roles/planning.md), [Development](./roles/development.md), and [Verification](./roles/verification.md). These persistent role instructions are in Chinese; stage-instruction language and the target project's artifact-language settings remain independent. The Flow role coordinates and reviews evidence; missing specialists do not authorize it to implement business code. The installer backs up existing instructions, preserves content outside the managed role markers, updates only that block, and adds the skill binding. It does not change models, runtimes, Access, environment variables, or tool permissions. Reinstallation updates the same role block. Resolve any conflicting custom instructions outside that block yourself.
+Available role keys are `flow`, `requirements`, `planning`, `development`, and `verification`, corresponding to [Flow](./roles/flow.md), [Spec writer](./roles/requirements.md), [Planning](./roles/planning.md), [Development](./roles/development.md), and [Verification](./roles/verification.md). These persistent role instructions are in Chinese; stage-instruction language and the target project's artifact-language settings remain independent. Flow clarifies requirements, coordinates specialists and reviews evidence. The installer backs up existing instructions, preserves content outside the managed role markers, updates only that block, and adds the skill binding. It does not change models, runtimes, Access, environment variables, or tool permissions. Reinstallation updates the same role block. Resolve any conflicting custom instructions outside that block yourself.
 
 **Descriptions, skills, and permissions serve different purposes.** Multica's Description is display metadata; Instructions are injected into runs. Attaching a skill alone does not turn a coding runtime into a read-only coordinator. Role instructions define behavior; enforcement of file, command, or network restrictions belongs to the host, runtime, or operating system. Multica Access controls who can invoke an agent, rather than that agent's tool permissions. An agent's self-description or prompt compliance is not proof of permission isolation. See the [official Multica role guide](https://github.com/multica-ai/multica/blob/3c5c8b245359b9b8e913a47f97211f2a3426f149/apps/docs/content/docs/agents-create.zh.mdx) and [runtime security model](https://github.com/multica-ai/multica/blob/3c5c8b245359b9b8e913a47f97211f2a3426f149/apps/docs/content/docs/security-model.zh.mdx).
 
@@ -105,7 +105,7 @@ Use `--home /tmp/dev-flow-home` for an isolated installation. Reopen the CLI ses
 
 Use [`/flow-run`](./flow-run/SKILL.md) to let a Bot or main agent coordinate the feature: prepare a Spec, obtain your confirmation, then plan, create Todos, implement, and run applicable local browser verification. It reuses the stage skills below and preserves their standalone interactions. Technical planning and task splitting follow the actual delegation; human functional acceptance and Git/deployment authorization remain separate. On restart, it recovers from authoritative artifacts and a small checkpoint. The host is responsible for waking the Bot and retaining sessions. See [Bot setup](./flow-run/references/bot-setup.md).
 
-With dedicated agents, the Flow Agent is the sole user-facing owner. It routes Requirements, Planning (Plan + Todo), Development, and Verification to bound workers, reviews their questions and evidence, and advances the workflow. See the [generic team contract](./flow-run/references/team-mode.md) for roles, assignments, and results. Host adapters own the dispatch APIs; stage skills remain independently reusable.
+With the supplied Multica squad, bring a new request to the Flow leader. Once you confirm the requirement summary, Flow assigns the Spec writer. The writer shares the saved Spec with you, revises it as needed and returns your confirmation of that version to Flow. Flow then arranges Planning, Development and Verification and sends one delivery report. Teams using a single communication channel can keep relaying questions through Flow. See the [team contract](./flow-run/references/team-mode.md) and [Multica handoff](./flow-run/references/multica.md#requirements-intake-and-spec-handoff).
 
 The Flow Agent may directly maintain evidence-backed coordination status, confirmation records, and navigation links. Group Todos by workload, shared context, dependencies, and change scope. Small related Todos can share a session and applicable checks; independent groups can use separate sessions when supported by the host and directory isolation. Assess each Todo's completion from its actual coverage and engineering evidence. Stage skills retain their business rules.
 
@@ -116,11 +116,11 @@ The Flow Agent may directly maintain evidence-backed coordination status, confir
     ↓
 /flow-spec       Define the product Spec
     ↓
-/flow-plan       Plan the implementation, with human review
+/flow-plan       Design an implementation-ready Plan, with applicable review
     ↓
-/flow-todo       Split work into Todos
-    ↓
-/flow-do         Implement and verify
+/flow-do         Implement and verify the Plan directly
+
+Optional: /flow-todo creates separate execution records when needed.
 
 An implemented Spec changed? → /flow-amend
     Increment the Spec version, update affected Plans in place, and add follow-on Todos.
@@ -153,9 +153,9 @@ An implemented Spec changed? → /flow-amend
 | 0. Initialize | `/flow-init` | Discover the tracker and write declarations for a new repository | — |
 | 1. Clarify | `/flow-clarify` | Align requirements through questions and maintain CONTEXT.md | Interactive; stays in the main session |
 | 2. Specify | `/flow-spec` | Four-section product Spec with boundaries and seam analysis | Interactive; stays in the main session |
-| 2.5. Plan | `/flow-plan` | Independent Plan scopes, decisions, packages, and risks; applicable approval precedes ticketing | Interactive; stays in the main session |
-| 3. Split Todos | `/flow-todo` | Simple, verifiable engineering Todos under each actual Plan | Interactive; stays in the main session |
-| 4. Implement | `/flow-do` | Choose checks by change type, reuse tests, and review | ✅ `implementer` executes an assigned Todo |
+| 2.5. Plan | `/flow-plan` | Grounded implementation design, mechanisms, anchors and checks; choose direct execution or needed tasks after approval | Interactive; stays in the main session |
+| Optional execution records | `/flow-todo` | Separate bounded tasks when assignment, dependencies or tracking needs them | Interactive; stays in the main session |
+| 4. Implement | `/flow-do` | Execute an approved direct Plan or actual Todos, reuse appropriate checks, and review | ✅ `implementer` executes the assigned scope |
 | Support | `/flow-status` | Read-only feature, stage, Todo, blocker, and next-action snapshot | Main session interprets; scout may discover files |
 | Support | `/flow-amend` | Incremental changes to an implemented Spec, with a redesign gate | Interactive; stays in the main session |
 | Support | `/flow-simplify` | Cleanup before committing: reuse, quality, and efficiency | ✅ `simplifier` |
@@ -166,13 +166,17 @@ An implemented Spec changed? → /flow-amend
 
 **Tracker artifacts:** A Spec may reference one or several Plans. Its `Plans:` list records actual references and scopes; legacy singleton `Plan:` and `plan.md` remain supported. New local peer scopes use `plans/<scope>.md`; remotely, each Plan is an independent issue with its own Scope, approval, acceptance, and Todos. `P1/P2` are packages inside one Plan, not separate Plans. `/flow-amend` updates affected Plans in place, preserving unchanged scopes without creating plan-vN. See the [shared contract](./_agents/workflow-contract.md#Spec与多个Plan).
 
+**Design quality and execution ownership:** A Spec defines actors, precise business rules/states, main and failure behavior, and observable acceptance examples. A Plan explains the code-backed responsibility/data/contract flow and relevant mechanisms, with scoped checks; a component list is insufficient. Expand actual complexity rather than filling unrelated fields.
+
+Record `Execution: direct` or `Execution: todos` on each Plan. A direct Plan owns engineering `Status`, blockers and compact current evidence; separate tasks own those records in Todo mode, with only a light index in the Plan. All required Plan engineering/integration/browser checks must pass before a direct Plan resolves. Its human acceptance owner stays open/review-pending until actual user acceptance. Keep technical approval, engineering completion and Acceptance distinct; zero Todos is not completion evidence. See [execution ownership](./_agents/workflow-contract.md#Plan直做与可选Todo).
+
 **Optional Spec HTML:** At the start of `/flow-spec`, choose whether this invocation should also produce an HTML reading view. Reuse an explicit choice in the request; otherwise wait for the answer. The choice applies only to that invocation. The Markdown file or Spec issue stays authoritative. HTML is a snapshot with source, version, and generation time; no separate requirements-clarification page is created. GitHub retains the readable Spec body. Add an online reading link only when an authorized publishing channel exists and access has been verified. Otherwise deliver the local file without automatically committing or deploying it. See the [HTML reading-view contract](./flow-spec/references/html-review.md).
 
 ## Hierarchy and progress
 
 New Todos use the `[Todo]` title prefix and, on GitHub, the default `todo` type label. Local titles, Plan lists, INDEX navigation, and progress reports also use Todo. Legacy `[Ticket]`/`ticket` items remain discoverable and reusable; renaming does not justify duplicate issues or bulk changes to historical titles and labels.
 
-The default hierarchy is **Spec → Plans (1:N) → each Plan's Todos (1:N)**, with an existing Epic above the Spec when specified. Each Plan declares its Scope. A Todo's Parent/Plan identifies one actual owner and package; Spec identifies the applicable version, while Blocked by records execution dependencies. New hard dependencies between peer Plans contradict independence. If a requested count cannot satisfy independence and coverage, explain the conflict and ask rather than inventing empty scopes or silently changing the count.
+The artifact hierarchy is **Spec → Plans (1:N) → optional Todos**, with direct execution ending at the Plan. Link an existing Epic above the Spec when specified. Each Plan declares its Scope. A Todo's Parent/Plan identifies one actual owner and an optional existing design group; Spec identifies the applicable version, while Blocked by records execution dependencies. New hard dependencies between peer Plans contradict independence. If a requested count cannot satisfy independence and coverage, explain the conflict and ask rather than inventing empty scopes or silently changing the count.
 
 | Tracker | Hierarchy and navigation |
 |---------|--------------------------|
@@ -224,14 +228,14 @@ adapters/               # Tool-specific thinking levels and tool allowlists
 | `exporter` | Session format conversion | low | Autonomous |
 | `simplifier` | Cleanup before committing | medium | Autonomous; does not commit |
 | `contract-writer` | API contract extraction | medium | Autonomous |
-| `implementer` | An assigned Todo's implementation and verification | high | Autonomous; does not commit or invoke /flow-simplify |
+| `implementer` | Assigned direct Plan or Todo implementation and verification | high | Autonomous; does not commit or invoke /flow-simplify |
 | `scout` | Code reconnaissance → context.md | low | Autonomous |
 
 **Design principles:**
 
 - **Settle decisions upstream.** Spec owns product decisions, Plan technical decisions, and Todo execution details. An execution agent stops and reports an uncovered decision instead of guessing or expanding scope. It does not rely on an intermediate question channel to the main agent, allowing the same logic across Pi, Claude Code, and Codex.
 - **Clear boundaries.** Sub-agents neither commit nor invoke /flow-simplify. The main session owns those steps at the commit checkpoint, with human authorization.
-- **Automatic engineering completion.** Claim a Todo as `claimed`; once implementation, required engineering checks, and review pass, mark it `resolved`. Synchronize remote closure; locally, the state update is closure. Human functional acceptance and Git authorization do not delay a qualified engineering Todo. Acceptance belongs to Plan, otherwise Spec. `/flow-status` shows engineering and acceptance separately; `code-complete` is legacy compatibility only. See [state semantics](./_agents/workflow-contract.md#状态与依赖).
+- **Engineering completion by owner.** Claim the actual direct Plan or Todo and record resolved only after its full required checks, review and artifacts pass. Todos synchronize native close; direct Plans retain their open acceptance owner. Unrun Plan verification keeps direct engineering incomplete. Human Acceptance and Git authority remain separate. `/flow-status` reads each actual owner; legacy code-complete retains declared semantics. See [state semantics](./_agents/workflow-contract.md#状态与依赖).
 - **Small-change path.** A confirmed small Todo may explicitly omit Spec/Plan and carry the necessary decisions, test boundaries, and criteria itself. Downstream stages respect that omission.
 - **Test organization.** Reuse test files and fixtures, parameterizing related inputs. Use behavior tests for behavior/bug changes, before/after regression for pure refactoring, and applicable checks for docs, configuration, and styles. Required verification must pass; do not generate test files per Todo. See [validation conventions](./_agents/workflow-contract.md#验证方式与测试组织).
 - **Read-only progress.** `/flow-status` aggregates without changing state. Scout handles complex file discovery only; the main session interprets status.
@@ -307,7 +311,7 @@ Key stages generate **Mermaid diagrams**, using semantic conventions derived fro
 2. **Run `/flow-init` first in a new repository** to choose the tracker, commit strategy, execution mode/base model, and both languages.
 3. Invoke stages in order with `/command`. Execution stages delegate or run inline according to execution-mode.
 4. Use `/flow-debug` for difficult bugs.
-5. After a backend Todo involving public endpoints, use `/flow-api` to produce the contract for frontend integration.
+5. After direct Plan or Todo backend work involving public endpoints, use `/flow-api` to produce the contract for frontend integration.
 
 ## Repository layout
 

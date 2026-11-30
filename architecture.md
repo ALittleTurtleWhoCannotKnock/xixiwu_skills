@@ -6,14 +6,15 @@
 flowchart TB
     subgraph DEV["01 / Developer"]
         init["/flow-init<br/>Four settings"]
+        specConfirm["Confirm the saved Spec<br/>Product rules + boundaries"]
         checkpoint["Human confirmation<br/>checkpoint"]
     end
 
     subgraph MAIN["02 / Main session (coordination)"]
         grill["/flow-clarify<br/>Align requirements"]
         spec["/flow-spec<br/>Product Spec + seams"]
-        plan["/flow-plan<br/>Blueprint + human review"]
-        tickets["/flow-todo<br/>Simple Todos + dependencies"]
+        plan["/flow-plan<br/>Implementation design + applicable review"]
+        tickets["/flow-todo<br/>Optional independent work records"]
         implement["/flow-do<br/>Implement, verify + Step 3.5 correction"]
         find["/flow-status<br/>Read-only progress snapshot"]
         amend["/flow-amend<br/>Evolve an implemented Spec"]
@@ -37,8 +38,10 @@ flowchart TB
     init --> grill
     init -. writes .-> config
     grill --> spec
-    spec --> plan
-    plan --> tickets
+    spec --> specConfirm
+    specConfirm --> plan
+    plan --> implement
+    plan -. separate tracking needed .-> tickets
     spec -. writes .-> scratch
     plan -. writes .-> scratch
     tickets --> implement
@@ -63,18 +66,19 @@ flowchart TB
 | Lane | Responsibility |
 |------|----------------|
 | 01 / Developer | Invoke commands and provide human checkpoint confirmation |
-| 02 / Main session | Coordinate flow-clarify → flow-spec → reviewed flow-plan → flow-todo → flow-do, including Step 3.5 corrections, flow-status, and flow-amend |
+| 02 / Main session | Coordinate flow-clarify → flow-spec → confirmed/reviewed flow-plan → flow-do, with optional flow-todo, Step 3.5 corrections, flow-status and flow-amend |
 | EX / Execution sub-agents | Execute bounded work: scout, implementer, simplifier, contract-writer, and exporter; never commit |
 | 04 / Artifacts | Settings, tracker-owned Spec/Plans/Todos/API contracts, local version index or remote provenance, code, and tests |
 
 ## Key transitions
 
-- **Main path (solid arrows):** flow-init → flow-clarify → flow-spec → reviewed flow-plan → flow-todo → flow-do → human confirmation → commit.
-- **Scope decomposition:** Spec → one or more independent Plans → each Plan's simple engineering Todos. AI chooses the count unless the user specifies count/grouping. Explain actual coverage/independence conflicts first; package numbers do not replace peer Plans.
+- **Main path:** flow-init → flow-clarify → flow-spec → human Spec confirmation → reviewed flow-plan → flow-do. Commit follows its separately authorized human checkpoint.
+- **Design and execution:** Spec defines precise product behavior and acceptance examples. Each independent Plan explains implementation mechanisms, anchors and checks, then executes directly or uses optional independent Todos. AI honors user count/grouping, existing claims and real host isolation. Plans retain compact records/light task indexes; detailed task bodies/logs remain separate.
 - **Incremental evolution:** changed Spec → flow-amend → new version and complete applicable Plan registry, updating only affected Plans/Todos while preserving unchanged approvals/acceptance → flow-do.
 - **Delegation (dotted arrows):** flow-spec → scout; flow-do → implementer / simplifier / contract-writer.
 - **Versions and state:** locally, INDEX identifies the current Spec; remotely, verify tracker version references against each Plan's `Spec:`. Todos separate `Spec:` and `Plan:`. Default states are `ready → claimed → resolved`, with `parked` for deferred work; legacy `code-complete` follows the tracker declaration only. Once implementation, required engineering checks, review, and required artifacts pass, resolve automatically and synchronize/verify remote closure. Squash does not delay downstream engineering work. Human functional acceptance belongs to Plan, otherwise Spec; Git needs separate authorization. Neither delays qualified Todo closure. See `_agents/workflow-contract.md`.
 - **Human checkpoint:** simplifier report → human confirmation → commit.
+- **Engineering and acceptance:** direct Plan Status resolves only after all its required engineering/integration/browser checks and artifacts pass; keep its human acceptance owner open/review-pending. Optional Todos follow engineering auto-close. No task count or host completion implies whole-scope completion or acceptance.
 
 ## Design principles
 

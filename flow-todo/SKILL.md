@@ -1,6 +1,6 @@
 ---
 name: flow-todo
-description: "Split selected approved Plans or a confirmed small change into simple, bounded engineering Todos with clear inputs, results, checks, ownership and dependencies. Reuse existing Todos and validation assets."
+description: "Create optional bounded execution records when an approved Plan needs separate assignment, dependencies or tracking, or the user requests Todos. Reuse existing work and reference the design rather than repeating it."
 ---
 
 # Flow Todo
@@ -9,9 +9,9 @@ Follow the target project's interaction and artifact languages from [language po
 
 ## When to use
 
-- `/flow-plan` produced an approved plan.
-- The work exceeds a single session.
-- Collaboration needs explicit parallel or sequential work units.
+- An approved Plan needs separately assigned/tracked work, dependencies, recovery or required host work items.
+- The user explicitly requests Todo splitting, or applicable existing Todos must be continued.
+- A confirmed small standalone Todo is the appropriate record. A Plan that can execute directly does not need this stage merely because it spans sessions.
 
 ## Core disciplines
 
@@ -26,6 +26,8 @@ Follow the target project's interaction and artifact languages from [language po
 ## Workflow
 
 Read the [shared contract](../_agents/workflow-contract.md) for fields, dependencies, and the tracker's state semantics.
+
+Apply [execution ownership](../_agents/workflow-contract.md#Plan直做与可选Todo) first. In an automatic workflow, hand a settled direct Plan to Do unless separate records are needed. An explicit request for this skill is a request for Todos; preserve it. Split once into execution results, not once into detailed Plan packages and again into copied tasks. The Plan retains design and a light index; each Todo owns its detailed scope/checks/state/evidence.
 
 ### Step 0: Read the plan
 
@@ -44,8 +46,8 @@ Every change needs a traceable record, without forcing all three artifacts:
 
 | Size | Spec | Plan | Todo | Minimum |
 |------|------|------|--------|---------|
-| Large | Required | Required | Required | Todo |
-| Medium | May omit | May omit | Required | Todo |
+| Large | Required | Required | When separate execution tracking is needed | Plan or its actual Todos |
+| Medium | May omit | May omit | When needed; required if it is the engineering owner | Plan or a self-contained Todo |
 | Small | May omit | May omit | May omit | A record |
 | Tiny | May omit | May omit | May omit | A record |
 
@@ -80,7 +82,7 @@ Reuse the Plan's outline and the [task-readiness rules](../_agents/workflow-cont
 
 ### Step 3: Declare ownership and dependencies
 
-Use the shared minimal template. Each Todo has one `Parent:` Plan without P<N> and one qualified `Plan:` reference to that same owner/package; never copy the Spec's plural Plans list into a Todo. If intentionally omitted, use the declared fallback. Keep Spec provenance separate. Dependencies may order Todos within this Plan or name explicit external conditions. A new dependency on another peer Plan's implementation contradicts independent Plan scopes: report/revisit that partition, not a hidden cross-Plan blocker. Preserve existing historical records rather than deleting conflicting evidence.
+Use the shared template. Each Todo has one Parent Plan and one Plan reference to that same owner, with P<N> only when a relevant design group exists; never invent packages or copy the Spec's plural Plans list. Preserve explicit small-change fallback and separate Spec provenance. Dependencies may order tasks within this Plan or name external conditions. A new peer-Plan implementation prerequisite requires revisiting independence, not hiding coupling in a blocker. Preserve historical records.
 
 Under the [validation rules](../_agents/workflow-contract.md#验证方式与测试组织), specify existing tests/fixtures or checks and missing coverage in the validation field. Do not assume a new test file per ticket. Add one only for a genuinely independent boundary or project convention. Docs/config/refactors use applicable checks rather than artificial red-green work.
 
@@ -96,7 +98,7 @@ Show the slices and ask about granularity, dependencies, and possible merges/spl
 
 Read `docs/agents/issue-tracker.md`; if absent, request initialization. Follow its storage/format conventions.
 
-For each selected Plan, inspect its Todo list and existing tickets. Match by **applicable Spec scope/version + actual Plan identity/P<N> + execution scope and criteria**; P1 in another Plan is not a match. Reuse matching work and create only missing results. Honor explicitly verified unchanged-scope evidence across Spec versions without assuming all older work is valid. Do not reopen historical work merely by rerunning ticketing.
+For each selected Plan, inspect its actual work/claims and match by **applicable Spec scope/version + Plan identity/optional design group + execution scope and criteria**. Reuse work; create only missing records. Honor explicit unchanged-scope evidence, without reopening history or assuming all older work applies. Record Execution: todos; do not overwrite an active direct claim or keep a conflicting live Plan Status. Ownership changes require reconciliation, not an automatic reset to escape unfinished work.
 
 Apply the shared Todo naming even when an old tracker example says Ticket. Include legacy `[Ticket]`/`ticket` items in discovery and reuse; a naming difference is not a missing slice.
 

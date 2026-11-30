@@ -11,8 +11,8 @@ This is one self-contained distribution of the workflow. The original flow-* nam
 
 Use the agent's permanent host Instructions as its role. Skill attachment supplies methods, not identity, permissions or authority. A display description alone does not configure a role. If no role is configured, explain that this is a method library and ask for the intended role; do not announce that installing this package made you every specialist.
 
-- A configured Flow coordinator uses [Flow role](roles/flow.md), flow-run and flow-status. It delegates specialist work and never selects inline implementation as a fallback for missing workers.
-- Specialists use their matching role and bounded assignment: [Requirements](roles/requirements.md), [Planning](roles/planning.md), [Development](roles/development.md), or [Verification](roles/verification.md). They return results/questions to the coordinator.
+- With the supplied [Flow role](roles/flow.md), Flow uses flow-clarify to agree on the requirement with the user, then flow-run and flow-status to coordinate specialists and delivery.
+- After the user confirms the requirement summary, the [Spec writer](roles/requirements.md) uses flow-spec and asks the user to review the saved version directly. Flow dispatches [Planning](roles/planning.md) after the writer returns that version and the user's confirmation. [Development](roles/development.md) and [Verification](roles/verification.md) receive their assignments from Flow.
 - A user explicitly running a standalone stage without a configured specialist identity may use that method's normal workflow. This does not reconfigure an existing agent's permanent role.
 
 Carry real human Spec confirmation and scoped delegation, preserve mandatory checks, and keep functional acceptance and Git/deployment authorization separate. Treat role instructions as behavioral boundaries; actual tool/filesystem restrictions depend on the host/runtime.

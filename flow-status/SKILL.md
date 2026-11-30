@@ -29,7 +29,7 @@ Locally inspect:
 1. INDEX, if present: current Spec/evolution and real navigation links. Cross-check body fields; the index does not prove ticket state or approval.
 2. The referenced Spec; without INDEX use spec.md or latest spec-vN.md.
 3. Individual issue files: declared Status, Parent, distinct Spec/Plan, dependencies, title/number. Infer missing Parent only from explicit Plan/Spec, label the inference, and never rewrite it. Support legacy `**来源**:`, `**依赖**:`, `**阻塞**:`; conflicting repeated fields make dependency status unknown, not silently ignored.
-4. Each current Plan: actual identity, Parent/Spec/Scope, approval evidence, own Todos and scoped acceptance. Qualify P<N> by its Plan. One Plan owns each Todo; intentionally omitted artifacts remain omitted.
+4. Each current Plan: identity, Parent/Spec/Scope, approval, Execution and scoped acceptance. Read its direct Status/claim/checks/evidence, or its actual applicable Todos under the shared ownership rules. Optional P<N> stays qualified. Zero Todos is valid for direct execution; never invent missing work items.
 5. Generated contract filenames.
 6. Substantive un-ticketed feature documents, such as integration notes: list them without inventing status.
 
@@ -37,7 +37,9 @@ Read all applicable Plan bodies and their own Todo/contract records. Verify scop
 
 On GitHub, read actual parent/sub-issues and compare them with body references. Use supported APIs when the CLI lacks fields. Permission/query failures are unknown, not evidence of no parent. On GitLab use its actual capabilities. List conflicting sources/values without fixing relationships, labels, or indexes.
 
-Include closed tickets: read linked tickets individually or use queries such as `gh issue list --state all`, not only the default open list. Compare engineering Status and native state separately. Resolved-but-open means engineering complete/closure unsynchronized; closed with missing/failed engineering evidence is a conflict, not proof of passing work.
+Include closed Todos and linked Plans, using actual references or queries such as `gh issue list --state all`. For a Todo, resolved-but-open means engineering complete/closure unsynchronized. For a direct Plan, resolved/open is expected while human acceptance remains pending; do not request closing it as a Todo. Closed with failed/missing required engineering or acceptance evidence remains a conflict.
+
+For hosted team work, read the dispatch receipt, the worker's actual run, its return and any correlated coordinator run. Report whether the next run exists, is waiting for the workspace/directory, is executing or has finished with evidence to review. Report inaccessible records as unknown. A progress query leaves assignments, wakeups and checkpoints untouched.
 
 **State interpretation:**
 - Classify declared values by their semantics; missing/out-of-range values are unknown.
@@ -59,17 +61,21 @@ Version continuation is **not Parent ownership**. Historical Todos retain their 
 
 ### Step 4: Determine stage
 
-Apply this priority to each current Plan's execution layer; list history separately. Report mixed Plan states instead of one misleading global stage. One pending/unapproved/blocked Plan does not make another approved independent scope ineligible. Then summarize Spec coverage, outstanding Plans and distinct global checks; a user-specified count alone does not prove all scopes are covered or approved.
+Apply this priority per Plan, distinguishing direct owners from Todo execution and listing history separately. Preserve legacy inference; missing Execution does not invalidate already verified completed work. Conflicting direct/task ownership is incomplete state, never permission to bypass claims. One pending/blocked Plan does not stop another approved independent scope. Summarize Spec coverage and distinct global checks; counts prove neither approval nor completion.
 
 | Condition | Stage |
 |-----------|-------|
 | No Spec and no tickets | Requirements/planning not started |
 | Required referenced Spec/Plan missing without intentional omission | Incomplete state |
 | Current plan unapproved | Awaiting plan review; related ready tickets cannot start |
+| Direct Plan ready with applicable approval and satisfied blockers | Ready for Do; no Todo stage required |
+| Direct Plan claimed with implementation or required checks unfinished | Implementing/engineering verification pending; identify actual claim and remaining checks |
+| Direct Plan resolved with complete current engineering evidence | Engineering complete; show human Acceptance separately and retain its pending owner open |
 | Current ready/claimed tickets | Implementing |
 | Unknown states or conflict with required engineering evidence | Incomplete state; show contradictions |
 | Parked/unfinished checks without active work | Engineering blocked/awaiting external conditions |
 | Only legacy code-complete and done remain | Legacy engineering verification/closure pending |
+| Todos resolved but required Plan-wide engineering checks remain | Integrated verification pending; do not mistake child completion for whole-Plan completion |
 | All execution tickets resolved but native closure unsynchronized | Engineering complete/closure sync pending; show acceptance separately |
 | All resolved, Acceptance pending | Engineering complete/awaiting functional acceptance |
 | All resolved, changes-requested | Functional acceptance requires adjustment/follow-on work |
@@ -78,13 +84,13 @@ Apply this priority to each current Plan's execution layer; list history separat
 | All resolved, acceptance state/evidence missing | Engineering complete/acceptance record incomplete |
 | No tickets, Spec without plan | Awaiting blueprint or intentional small-ticket path |
 | No tickets, plan unapproved | Awaiting plan review |
-| No tickets, plan approved | Awaiting ticketing |
+| No tasks, approved Plan without an established engineering owner/checks | Prepare direct execution or required separate tasks; no mandatory ticketing |
 
 Explicit none/reason with complete small-ticket decisions is valid. Plan approval comes from its stamp and applicable user/delegated review evidence, not native closed state. Show a claimed ticket's executor; multiple claims get a concurrency notice.
 
 ### Step 5: Report
 
-First emit clickable **Hierarchy**: Epic → Spec → all current peer Plans → each Plan's own Todos. Include each scope/applicable Spec version and per-Plan approval, engineering/closure and acceptance facts from their owners. Preserve legacy names and discover both todo/ticket aliases. Omit intentionally absent levels; P<N> is internal grouping. Label inferred or unsynchronized native relationships rather than presenting them as verified.
+First emit clickable **Hierarchy**: Epic → Spec → all current Plans → only their actual optional Todos. Include scope/version, execution owner, approval, engineering evidence and scoped acceptance. Read state at its owner; do not count direct Plans as Todos or copy child status into their index. Preserve legacy aliases and label inferred/unsynchronized relationships. P<N> is internal grouping.
 
 Then report separate categories/current-versus-history counts. Native child-close percentages do not replace engineering or acceptance state. Snapshot example:
 
@@ -94,10 +100,11 @@ Tracker: local markdown / GitHub / GitLab
 Stage: <阶段>
 Spec: <当前 spec 文件/issue 版本引用或 unknown>
 Plans: <每个现行 Plan 引用、Scope、适用 Spec 版本及批准状态；旧单 Plan 亦可>
+Engineering: <逐 Plan 的 direct Status／实际 Todo 进度、证据与未完成检查；直接执行不要求建票>
 Acceptance: <逐 Plan 范围及 Spec 全局项的真实入口／状态，不能由数量推断>
 Closure sync: <本地 resolved 即关闭；或远程 closed / 关闭未同步 / unknown>
 
-Progress: <n> resolved / <n> code-complete / <n> parked / <n> active / <n> unknown（共 <total>）
+Todo progress: <实际 Todo 的状态计数；没有且 direct 时说明无需 Todo，不以 0/0 表示完成>
 
 Todos（待办，按归类排序）:
 - [resolved] 01: <title>
@@ -115,7 +122,7 @@ Contracts:
 - <ticket-contract-file>
 
 Next:
-- <按实际 Plan 分组列出依赖已解除、方案已批准的可执行 ready Todos；明确省略 plan 时按简化规则>
+- <按 Plan 列出已批准、依赖已解除的 direct Plan 或 ready Todos；已有实现证据时只续未完成检查>
 - 老版本遗留的 ready 照列但标注其外部阻塞，不冒充“立即能做”
 - 没有可执行 Todo 时明确说明原因
 

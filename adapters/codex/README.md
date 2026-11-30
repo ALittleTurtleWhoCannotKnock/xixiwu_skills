@@ -14,7 +14,7 @@ This adapter supplies role prompts at dispatch rather than generating Codex role
 | exporter | `_agents/exporter.prompt.md` | Faithful session format conversion |
 | simplifier | `_agents/simplifier.prompt.md` | Pre-commit cleanup with explicit diff scope |
 | contract-writer | `_agents/contract-writer.prompt.md` | Contract extraction after backend work |
-| implementer | `_agents/implementer.prompt.md` | One autonomous ticket implementation/validation |
+| implementer | `_agents/implementer.prompt.md` | Bounded direct Plan or Todo implementation/validation |
 | scout | `_agents/scout.prompt.md` | Read-only context discovery before Spec/ticketing |
 
 ## Notes
