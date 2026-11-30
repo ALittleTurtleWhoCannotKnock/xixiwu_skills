@@ -2,7 +2,7 @@
 
 **English** | [简体中文](./TUTORIAL.zh-CN.md)
 
-A development workflow you control: initialize → clarify requirements → define the Spec → plan → split Todos → implement and verify, with supporting skills for debugging, cleanup, API contracts, and session export. Works across Pi, Codex, and Claude Code.
+A development workflow you control: initialize → clarify requirements → define the Spec → plan → implement and verify. Add separate Todos when needed. Supporting skills cover debugging, cleanup, API contracts, and session export. Works across Pi, Codex, and Claude Code.
 
 > This guide is a narrative walkthrough. Each skill's **authoritative definition** is its `SKILL.md`; execution sub-agents follow the **execution logic** in `_agents/*.prompt.md`.
 
@@ -23,11 +23,12 @@ Skills and shared prompts link to the same checkout. Existing model selections a
     ↓
 /flow-spec       Define the product Spec
     ↓
-/flow-plan       Plan the implementation, with human review
+/flow-plan       Prepare the implementation design, with applicable approval
     ↓
-/flow-todo       Split work into Todos
-    ↓
-/flow-do         Implement and verify
+/flow-do         Implement and verify a direct Plan or actual Todos
+
+Optional: /flow-todo creates separate tasks when needed.
+
     └─ Backend endpoints involved → /flow-api (extract API contracts)
 ```
 
@@ -42,8 +43,8 @@ Supporting skills: `/flow-amend` for changes to an implemented Spec, `/flow-debu
 | Requirements are still informal or might be misunderstood | `/flow-clarify` | Aligned requirements and CONTEXT.md |
 | Requirements are aligned and need a reviewable document | `/flow-spec` | Spec with seam analysis and Mermaid diagrams, saved to the tracker |
 | Spec is confirmed and needs an implementation approach | `/flow-plan` | Technical decisions, packages, change anchors, and validation strategy, with user approval |
-| Plan is approved and needs execution work | `/flow-todo` | Todos and dependencies; a small single Todo may explicitly omit a Plan |
-| Todos are confirmed and coding can start | `/flow-do` | Working code and tests |
+| Independent execution ownership/dependencies/tracking are needed, or you request Todos | `/flow-todo` | Separate bounded work items; an approved direct Plan can skip this stage |
+| A Plan or actual Todo is approved and ready | `/flow-do` | Verified scoped code, engineering evidence and separate functional acceptance |
 | Do is complete and you want a local test pass | `/flow-e2e` | Real browser actions and pass/fail/untested results; no new test files by default |
 | An implemented Spec changes | `/flow-amend` | spec-v(N+1), updated INDEX, and follow-on Todos |
 | Check current progress | `/flow-status` | Read-only stage, Status, blocker, and next-action snapshot |
@@ -183,42 +184,57 @@ For a remote tracker, the complete Spec stays in its issue; local HTML is a read
 
 ### Output
 
-- A Spec in the tracker, including a functional flowchart, agreed test seams, and a call sequence diagram.
+- A product-behavior Spec with actors/preconditions, precise rules/state/exception outcomes, observable acceptance examples, functional/sequence flow, agreed seams and module impact. Unknown material product decisions stay visible for confirmation; diagram labels do not replace written rules.
 - An additional HTML reading view only when explicitly requested, with actual verification results. Opening the page does not approve the Spec.
 
 ---
 
 ## Stage 2.5: Plan the implementation — `/flow-plan`
 
-After Spec confirmation, settle technical choices, implementation paths, and risks in Plans before splitting execution Todos.
+After Spec confirmation, prepare a technical design that development can execute without choosing missing product policy or architecture.
 
 ```
 /flow-plan
 ```
 
-Reuse existing code context and decide whether the Spec needs one or several independent Plans. User-specified counts/groupings take precedence. Each Plan must be implementable and verifiable from the existing baseline, then split into simple engineering Todos. Frontend/backend/testing phases and P1/P2 packages do not establish independent Plans. Explain and ask about an actual count/independence conflict. This example uses the compatible singleton path `.scratch/<feature>/plan.md`; new peer scopes use `plans/<scope>.md`, with one remote Plan issue per scope. Each body contains:
+AI chooses one or several independent Plan scopes unless you specify count/grouping. Honor that directive; show actual coverage/independence conflicts rather than inventing empty Plans. Each scope is implementable from the agreed baseline, without another new peer Plan's output. P1/P2 are optional internal design groups, not separate Plans.
 
-- Technical decisions: options, choice, and rationale.
-- P1..Pn packages: deliverables, implementation paths, reuse, and risks.
-- Change anchors: distinguish existing attachment points from target-state symbols and identify which stage creates each target.
-- Overall validation strategy and approach-approval status.
+Each Plan explains:
 
-Verify existing attachment points before starting. Verify target-state symbols after their owning Todo/prerequisite creates them. Review and approve the approach before ticketing, reusing valid session authorization. Maintain each Plan in place; do not copy method anchors into Todos.
+- The actual baseline, reusable capabilities and the chosen end-to-end implementation path.
+- Responsibilities, data/contracts and the relevant state/validation/consistency/failure mechanisms; explain why the parts produce the Spec's observable outcomes rather than listing components.
+- Grounded change anchors, important implementation order, risks and scoped engineering checks, using existing tests/fixtures where possible. Verify existing attachment points before work and future targets at their creation phase.
+- Its functional-acceptance subset and the actual user/delegated technical approval. Material unresolved decisions remain visible and block dependent execution.
 
-Each Plan records its applicable version and owned scope through Spec:/Scope:. The Spec lists all actual references under Plans:, with legacy singleton Plan: supported. Each Plan lists only its own Todos and maintains separate technical approval and scoped acceptance. Comments are not the current blueprint, and native open/closed state is not approval. Reuse the same body per scope without a second local master for a remote Plan.
+Keep one artifact per scope: legacy `.scratch/<feature>/plan.md`, new `plans/<scope>.md`, or one independent remote Plan issue. Parent identifies the Spec, Spec its applicable version and Scope the owned criteria. Backlink the full Plans list from the Spec, retaining legacy singleton references. Remote bodies remain authoritative; comments hold discussion/evidence, not another blueprint. Maintain real local/native ownership and only the configured Project.
 
-A Plan's `Parent:` points to its Spec. Locally, update the same INDEX; on GitHub, establish and verify native sub-issues. Use an explicitly configured Project and its View → Show hierarchy option when available. Without a Project, ordinary Issues still work.
+### Direct execution or separate tasks
 
-Track human functional acceptance separately as `Acceptance: pending / accepted / changes-requested`. Approach approval is not functional acceptance. Engineering Todos may close while upper acceptance remains pending. Record accepted only after the user's actual functional acceptance. When a Plan is intentionally omitted, the Spec owns this state instead; do not duplicate it.
+The approved Plan normally proceeds to Do. Record `Execution: direct` and initialize its engineering Status only after applicable approval, with clear scope/checks and actual blockers. An illustrative approved direct record is:
+
+```markdown
+Parent: spec.md
+Spec: spec.md
+Scope: <actual owned requirement/acceptance references>
+Execution: direct
+**状态**: 已批准（真实批准来源／日期）
+Status: ready
+Blocked by: none
+Acceptance: pending
+```
+
+The fixed approval field above retains its protocol spelling. A draft is not approved by copying this example. Status is engineering progress; Acceptance is actual user functional acceptance. Required Plan integration/browser checks must pass before engineering resolved, and the Plan acceptance owner stays open/review-pending until user acceptance.
+
+Use `Execution: todos` and `/flow-todo` only for separately assigned/tracked work, dependencies, required host work items or your explicit request. Preserve existing current tasks/claims. The Plan keeps design and a light index; task bodies/cases/status/logs stay in their own records. A worker receives its assigned scope, relevant design and verifiable original references, reading further links as needed rather than receiving all Plans/history.
 
 ---
 
-## Stage 3: Split Todos — `/flow-todo`
+## Stage 3: Split Todos when needed — `/flow-todo`
 
 ### When to enter
 
-- Stage 2.5 is complete and the Plan is approved, or a confirmed small Todo explicitly omits a Plan.
-- The work exceeds a single session's capacity.
+- Separate assignment/tracking, dependencies, host requirements or your request calls for Todos under an approved Plan.
+- Existing applicable Todos need continuation, or a confirmed small Todo intentionally omits a Plan. Session length alone is not a reason to create more documents.
 
 ### Run
 
@@ -266,8 +282,8 @@ This stage has the most orchestration and demonstrates the separation of coordin
 
 ### When to enter
 
-- Stage 3 is complete and the Todos are confirmed.
-- At least one Todo is executable, with its blockers satisfied.
+- The selected direct Plan or actual Todos have applicable approval and settled scope/checks.
+- The actual engineering owner is executable, with blockers satisfied; a missing Todo does not block direct execution.
 
 ### Run
 
@@ -280,7 +296,7 @@ This stage has the most orchestration and demonstrates the separation of coordin
 ```
 Main session                              Sub-agent (execution-mode=subagent)
   │                                          │
-  ├─ 1. Select an unblocked Todo              │
+  ├─ 1. Select an unblocked direct Plan/Todo   │
   │     For versioned features, read INDEX    │
   │     and verify applicable Spec/Plan scope │
   ├─ 2. Choose checks and existing test seam  │
@@ -297,7 +313,8 @@ Main session                              Sub-agent (execution-mode=subagent)
   ├─ 4. Inspect report ←──────────────────────┘
   │     Are criteria met and checks passing?
   │     ├─ Endpoints → produce this Todo's required contract
-  │     ├─ Engineering checks/review pass → resolved; close and release dependencies
+  │     ├─ Full owner checks/review/artifacts pass → resolved; close Todos
+  │     ├─ Direct Plan verification remains → claimed; hand off those checks
   │     └─ Human functional items → Plan, otherwise Spec
   ├─ 5. Commit checkpoint, following commit-strategy
   │     ├─ Delegate /flow-simplify
@@ -334,9 +351,11 @@ Choose verification before implementing. For behavior and bugs, first reproduce 
 /flow-run Implement order filtering and export. Confirm the Spec with me, then choose the technical approach and Todo split, and continue through development and verification.
 ```
 
-The main agent reads existing settings, authoritative artifacts, and new messages, then resumes at the first unmet stage. It asks about substantive requirement ambiguity and presents the saved Spec for your confirmation. After confirmation, it reviews technical Plans, splits/reuses Todos, executes Do by dependency, and uses `/flow-e2e` for real browser verification of web features. Engineering Todos close automatically; human Plan/Spec acceptance remains separate. Commits, pushes, and deployment need their own authorization.
+The main agent reads existing settings, authoritative artifacts, and new messages, then resumes at the first unmet stage. It asks about substantive requirement ambiguity and presents the saved Spec for your confirmation. After confirmation, it reviews implementation-ready Plans and selects direct Do or actual optional tasks, preserving claims/dependencies. It hands only relevant design/source references to workers and routes remaining required checks to Verification; it does not redo passed implementation. Web paths use real `/flow-e2e` verification. Engineering Todos close automatically; human Plan/Spec acceptance remains separate. Commits, pushes, and deployment need their own authorization.
 
-With dedicated agents, the Flow Agent remains the user-facing owner and dispatches under the [generic team contract](./flow-run/references/team-mode.md). Requirements handles Clarify + Spec; Planning handles Plan + Todo; Development handles Do/Debug/API; Verification handles applicable checks. Workers return artifacts, questions, and evidence to Flow rather than contacting you or triggering the next specialist. Flow relays your full answer and verifies the current project/version before advancing. Host adapters map concrete tool names; those APIs do not belong in the stage skills.
+In a Multica feature issue, discuss the request with the Flow leader. When Flow shows you the scope summary, your agreement lets it commission a Spec. The Spec writer shares the saved version directly with you. Give edits in that thread or confirm the version you reviewed. The writer returns your decision to Flow, who arranges planning and development. Flow checks the returned evidence and gives you one report with the delivered behavior, outstanding items, code location and acceptance entry. Other hosts can use coordinator-relayed questions under the [team contract](./flow-run/references/team-mode.md).
+
+After dispatch, Flow records how the worker result will wake it and ends its turn to release the project directory. A native Squad uses its member or child-stage return. A personally owned issue can use a one-time wakeup for that exact worker run. In the execution log, `waiting_local_directory` means the next run is already queued. See the [Multica return procedure](./flow-run/references/multica.md#collect-the-worker-result).
 
 For this default run policy, explicitly choose no additional HTML for the `/flow-spec` invocation unless the request asks for it. Review test boundaries together with the Spec. Record delegated technical review and Todo splitting as authorized automatic planning, never as human review. Changed confirmed product scope returns to Spec confirmation. Required checks cannot be skipped.
 
@@ -371,13 +390,13 @@ The sub-agent reviews and fixes reuse, quality, and efficiency issues, **without
 
 **Triggered by `/flow-do` when a backend Todo involves public endpoints; it may also be invoked manually.**
 
-The main session confirms the Todo's endpoints and delegates to `contract-writer`, which extracts code/test-backed contracts into `.scratch/<feature>/contracts/<ticket>.md`. Every field must be traceable to code, with no invented details. Frontend agents use the result for integration.
+The main session confirms the actual direct Plan/Todo endpoints and delegates code/test-backed extraction to contract-writer. Preserve `.scratch/<feature>/contracts/<ticket>.md` for Todos; direct Plans use `contracts/plan-<plan-slug>.md`, with the real Plan association. Every field must be traceable to code, with no invented details. Frontend agents use the result for integration.
 
 ### `/flow-amend` — Requirement changes
 
 **Use when an implemented Spec changes, without restarting the whole workflow.**
 
-Clarify only the increment → assess depth within affected scopes → save the Spec version and current Plan registry → update affected Plans in place → add their simple Todos. Preserve unchanged Plans' implementation, approvals, acceptance, and historical Todos with explicit scope-applicability evidence. A new independent scope may add a Plan; do not copy an existing scope into a plan-vN document. Update only changed business flows and module impact.
+Clarify only the increment → assess depth within affected scopes → save the Spec version and current Plan registry → update affected Plans in place → prepare direct execution or required optional Todos. Preserve unchanged Plans' implementation, approvals, acceptance, and historical Todos with explicit scope-applicability evidence. A new independent scope may add a Plan; do not copy an existing scope into a plan-vN document. Update only changed business flows and module impact.
 
 Synchronize Parent/Spec navigation only with verified same-feature identity, a fresh read, and applicable authorization. Reference changes do not reset unrelated scopes. Historical Todos retain their version and state. INDEX/Spec lists all applicable Plans and their own Todos. `/flow-status` reports each Plan's engineering, closure sync, and acceptance read-only before summarizing the whole Spec; one Plan's state is not the feature's entire state.
 
@@ -394,6 +413,8 @@ Supports Claude Code, Codex, and Pi local JSONL storage, plus Cursor SQLite. Wri
 ---
 
 ## End-to-end walkthrough: blog comments
+
+This example deliberately uses separate Todos for independent tracking. A direct Plan instead uses its own engineering record and needs no issues directory.
 
 ```
 Day 1 AM           Day 1 PM           Day 2 AM           Day 2 PM           Day 3 AM
@@ -462,10 +483,10 @@ project/
 | Constraint | Meaning |
 |------------|---------|
 | Initialize first | Without `docs/agents/*.md`, flow-spec/flow-todo/flow-do ask for `/flow-init` |
-| Stage order | Normal features: clarify → spec → approved plan → todo → do; small changes use explicit shared omissions |
-| Artifacts drive execution | Spec → Plan → Todo → code; simplified Todos carry decisions from omitted documents |
+| Stage order | Normal features: clarify → spec → approved plan → do; use optional Todos for actual execution tracking and preserve explicit small-change omissions |
+| Artifacts drive execution | Spec → Plan → code, with optional actual Todos; simplified Todos carry intentionally omitted decisions |
 | Settle decisions upstream | Product boundaries in Spec, technical approach in Plan, engineering criteria in Todo; human acceptance in Plan/Spec |
-| State and Git | Passing Todo engineering work resolves/closes it; functional Acceptance and Git authority are separate and do not delay completion |
+| State and Git | The full owner's checks determine engineering resolved; Todos close, direct Plans retain pending acceptance. Git and user Acceptance remain separate |
 | Sub-agent boundaries | No commits or /flow-simplify; stop/report uncovered decisions; direction errors trigger Step 3.5 |
 | Never commit proactively | Every stage/agent leaves changes in the working tree without your explicit instruction |
 | Overrides | Four settings are project defaults; an explicit task request may override the relevant setting |

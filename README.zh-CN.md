@@ -2,11 +2,11 @@
 
 [English](./README.md) | **简体中文**
 
-五阶段开发流程 + 调试技能，跨 Pi / Codex / Claude Code 通用。
+开发流程与调试技能，跨 Pi / Codex / Claude Code 通用。
 
 [使用手册](./TUTORIAL.zh-CN.md) · [项目架构](./architecture.zh-CN.md) · [贡献指南](./CONTRIBUTING.zh-CN.md)
 
-复杂需求按 **Spec → 多个独立 Plan → 简单 Todo** 拆解。AI 根据功能边界与耦合判断 Plan 数量，简单需求可保留一个；用户指定数量或分组时优先遵从。每个 Plan 能独立实现与验证，再拆成输入、结果、边界和检查清楚的工程待办；相关小 Todo 仍可合批，完成逐票判断。
+默认按 **Spec → 多个独立、可直接开发的 Plan → Do** 推进。AI 根据功能边界与耦合判断 Plan 数量，用户指定数量或分组优先。各 Plan 独立实现／验证；仅为独立分工／跟踪、依赖、宿主要求或用户要求创建 Todo，沿用既有任务／领取。相关工作可复用上下文和检查，每个工程 owner 仍分别核验。
 
 > **全局纪律：绝不主动提交或推送代码。** 未经用户明确指示（"提交"/"推送"），任何阶段、任何 agent（主会话或子 agent）都把改动留在工作区。提交永远经过用户确认（人工 checkpoint）。
 
@@ -41,7 +41,7 @@ Multica 的工作区技能与运行时本地技能是两套安装位置。在已
 
 统一包由原有 `flow-*`、共享规则、资源和角色文档确定性生成，不修改维护源码；内部入口重命名为普通文档，以适应会丢弃嵌套 `SKILL.md` 的宿主。只需一个 `dev-flow` 工作区 Skill，阶段内容仍按需读取。可用 `python3 -B adapters/package_bundle.py --output dist/dev-flow.skill` 生成归档，再在 Multica 的“从本地导入”中选择它。
 
-角色可选 `flow`、`requirements`、`planning`、`development`、`verification`，对应[流程](./roles/flow.md)、[需求](./roles/requirements.md)、[方案](./roles/planning.md)、[开发](./roles/development.md)、[测试](./roles/verification.md)。这些持久角色指令使用中文，阶段 Skill 的内部文档和项目业务产物语言设置保持独立。流程角色只协调和核对，不会因缺少执行者就自行写业务代码。安装器保留角色标记外的已有指令，修改前备份，只更新角色指令并追加技能绑定，不改模型、运行时、Access、环境变量或工具权限。重复安装会更新同一个角色区块；如既有自定义指令与新角色冲突，需自行整理这些自定义要求。
+角色可选 `flow`、`requirements`、`planning`、`development`、`verification`，对应[流程](./roles/flow.md)、[规格编写](./roles/requirements.md)、[方案](./roles/planning.md)、[开发](./roles/development.md)、[测试](./roles/verification.md)。这些持久角色指令使用中文，阶段 Skill 的内部文档和项目业务产物语言设置保持独立。流程角色与用户澄清需求、派发工作并核对结果。安装器保留角色标记外的已有指令，修改前备份，只更新角色指令并追加技能绑定，不改模型、运行时、Access、环境变量或工具权限。重复安装会更新同一个角色区块；如既有自定义指令与新角色冲突，需自行整理这些自定义要求。
 
 **描述、Skill 和权限各有用途。** Multica 的“描述”仅展示，“指令”才逐次注入；只挂 Skill 不能把一个编程运行时变成只读协调器。角色指令是行为边界，真正限制文件写入、命令或网络需要由宿主/运行时/操作系统实施；Multica 的 Access 控制谁能调用智能体，不是其工具权限。不要把角色自述或提示词遵守当作权限隔离验证。参见 [Multica 官方角色说明](https://github.com/multica-ai/multica/blob/3c5c8b245359b9b8e913a47f97211f2a3426f149/apps/docs/content/docs/agents-create.zh.mdx)和[运行时安全模型](https://github.com/multica-ai/multica/blob/3c5c8b245359b9b8e913a47f97211f2a3426f149/apps/docs/content/docs/security-model.zh.mdx)。
 
@@ -105,7 +105,7 @@ Codex 和 Claude Code 的本地技能目录支持软链接，见 [OpenAI 官方�
 
 可通过 [`/flow-run`](./flow-run/SKILL.md) 交给 Bot／主 agent 总编排：从需求准备 Spec，与你确认后，自动规划 Plan、拆分 Todo、实现并执行适用的本地浏览器验测。它复用下列技能，保留单独调用时的交互；技术方案和拆分按任务授权自动决策，人工功能验收及 Git／部署仍分别处理。重启后读取实际产物与小型续跑记录恢复，Bot 的唤醒与会话保存由宿主负责。接入说明见[Bot 配置](./flow-run/references/bot-setup.md)。
 
-需要专职 Agent 时，流程 Agent 作为唯一用户入口，将需求、方案（Plan＋Todo）、开发和测试交给已绑定的执行者；问题与结果统一交回流程 Agent，由它核对后推进。角色、任务和结果格式见[通用协作协议](./flow-run/references/team-mode.md)，具体派发 API 留在宿主适配层，阶段技能保持独立可复用。
+使用本仓库的 Multica 小队时，新需求直接找流程队长。你确认需求摘要后，队长派规格成员撰写 Spec。规格成员把保存的版本发给你审阅，根据反馈修订。你确认这一版后，它将结果交回队长，由队长安排方案、开发与验测，最后给你一份交付报告。只支持单一沟通渠道的团队仍可由流程 Agent 转达。见[通用协作协议](./flow-run/references/team-mode.md)和 [Multica 交接说明](./flow-run/references/multica.md#requirements-intake-and-spec-handoff)。
 
 流程 Agent 可直接维护有证据支持的流程状态、确认记录与导航链接。Todo 按工作量、上下文、依赖和改动范围分组：小且相关的票可同会话完成并复用验证，独立组在宿主与目录隔离允许时分会话并行；每票仍按实际覆盖与工程结果分别判定完成。阶段 Skill 的业务规则保持不变。
 
@@ -116,11 +116,11 @@ Codex 和 Claude Code 的本地技能目录支持软链接，见 [OpenAI 官方�
     ↓
 /flow-spec       规格定义
     ↓
-/flow-plan       方案规划（人工审）
+/flow-plan       可直接开发的实施设计，经适用评审批准
     ↓
-/flow-todo       任务拆分
-    ↓
-/flow-do         实现与验证
+/flow-do         直接实现与验证 Plan
+
+按需使用 /flow-todo 创建独立执行记录。
 
 已实现 spec 有变动？→ /flow-amend（增量演进，生成 spec-v2 + plan 就地更新 + 新待办）
 ```
@@ -150,9 +150,9 @@ Codex 和 Claude Code 的本地技能目录支持软链接，见 [OpenAI 官方�
 | 0. 流程初始化 | `/flow-init` | 探测 tracker 类型，生成声明（每仓库首次配置） | — |
 | 1. 需求澄清 | `/flow-clarify` | 追问对齐需求，维护 CONTEXT.md | 交互型，留主会话 |
 | 2. 规格定义 | `/flow-spec` | 四段式结构化 spec（产品意图与边界），含 seams 分析 | 交互型，留主会话 |
-| 2.5 方案规划 | `/flow-plan` | 独立 Plan 范围、技术决策/包分解/风险，经适用评审批准后拆票 | 交互型，留主会话 |
-| 3. 任务拆分 | `/flow-todo` | 将各 Plan 拆成简单、可验证的工程待办，引用实际 Plan 条目 | 交互型，留主会话 |
-| 4. 实现与验证 | `/flow-do` | 按改动选择验证方式，复用测试并 review | ✅ `implementer`（单张待办自治执行） |
+| 2.5 方案规划 | `/flow-plan` | 有依据的实现机制、改动锚点与工程检查，批准后选择直做或按需任务 | 交互型，留主会话 |
+| 按需执行记录 | `/flow-todo` | 为独立分工、依赖或跟踪创建有界任务，引用真实设计 | 交互型，留主会话 |
+| 4. 实现与验证 | `/flow-do` | 执行已批准的直做 Plan 或真实 Todo，复用适用检查并 review | ✅ `implementer`（已分配范围） |
 | 辅助 | `/flow-status` | 只读聚合当前 feature/阶段/待办状态/阻塞项/下一步 | 主会话解析，scout 可做文件发现 |
 | 辅助 | `/flow-amend` | 已实现 spec 的需求变动（增量演进 + 深度判断闸门） | 交互型，留主会话 |
 | 辅助 | `/flow-simplify` | 提交前清理代码（复用/质量/效率） | ✅ `simplifier` |
@@ -163,13 +163,17 @@ Codex 和 Claude Code 的本地技能目录支持软链接，见 [OpenAI 官方�
 
 **Tracker 产物：** Spec 可关联一个或多个 Plan，Spec 使用 `Plans:` 列真实引用／范围；旧单 `Plan:`、`plan.md` 继续兼容。新本地同级方案用 `plans/<scope>.md`，远程每个 Plan 是独立 issue，分别维护 Scope、批准、验收和自己的 Todos。`P1/P2` 只是一份 Plan 内的包编号，不代表多份 Plan。/flow-amend 就地更新受影响的方案，保留未变范围，不创建 plan-vN。见[共享约定](./_agents/workflow-contract.md#Spec与多个Plan)。
 
+**设计质量与执行归属：** Spec 写明角色、精确业务规则／状态、主／异常行为和可观察验收场景；Plan 说明有代码依据的职责、数据／接口如何形成结果、关键机制及本范围工程检查，不能只列组件。按真实复杂度展开，不为无关主题凑字段。
+
+每份 Plan 记录 `Execution: direct` 或 `Execution: todos`。直做由 Plan 保存工程 `Status`、阻塞和紧凑当前证据；Todo 模式由各任务保存，Plan 只保留轻量索引。直做 Plan 的全部必需工程／集成／浏览器检查通过才 resolved，其人工验收单仍开放／待 review 直至真实用户验收。技术批准、工程完成、Acceptance 分别记录，零 Todo 不代表完成。见[执行归属约定](./_agents/workflow-contract.md#Plan直做与可选Todo)。
+
 **可选 HTML 规格阅读版：** `/flow-spec` 开始时确认本次是否需要额外生成 HTML；请求中已明确选择时直接沿用，否则等待回答。选择只对本次有效：需要时按统一的阅读布局生成，不需要时保持原有规格流程。正文仍保存在 Markdown 或 Spec issue，HTML 是带来源、版本和生成时间的阅读快照，不单独生成需求澄清页。GitHub 正文保留可读内容，只有已有授权发布渠道且验证可访问时才添加在线阅读链接；没有托管时交付本地文件，不自动提交或部署。详见[HTML 阅读版约定](./flow-spec/references/html-review.md)。
 
 ## 层级与进度入口
 
 新待办统一使用 `[Todo]` 标题前缀，GitHub 类型标签默认为 `todo`；本地标题、Plan 清单、INDEX 与进度报告也使用 Todo/待办。旧 `[Ticket]` / `ticket` 仍可识别和复用，不因更名重复建单，也不批量改写历史标题或标签。
 
-默认归属为 **Spec → Plans（1:N）→ 各自 Todos（1:N）**；已有 Epic 时在 Spec 上方关联。每份 Plan 明确 Scope；每张 Todo 的 Parent／Plan 指向唯一实际方案及其包，Spec 记录适用版本，Blocked by 记录票内执行依赖。不同 Plan 不能靠新的跨方案硬依赖串起来冒充独立；不能满足用户数量与独立性时说明冲突后询问，不造空壳或擅改数量。
+产物归属为 **Spec → Plans（1:N）→ 可选 Todos**，直做时止于 Plan；已有 Epic 时在 Spec 上方关联。每份 Plan 明确 Scope；每张 Todo 的 Parent／Plan 指向唯一实际方案及其已有设计分组（如适用），Spec 记录适用版本，Blocked by 记录票内执行依赖。不同 Plan 不能靠新的跨方案硬依赖串起来冒充独立；不能满足用户数量与独立性时说明冲突后询问，不造空壳或擅改数量。
 
 | 模式 | 层级与列表 |
 |------|------------|
@@ -221,13 +225,13 @@ adapters/               # 工具适配（thinking / 工具白名单）
 | `exporter` | 会话格式转换 | low | 完全自治 |
 | `simplifier` | 提交前代码清理 | medium | 完全自治，不提交 |
 | `contract-writer` | 接口契约提取 | medium | 完全自治 |
-| `implementer` | 单张待办的实现与验证 | high | 完全自治，不提交/不跑 /flow-simplify |
+| `implementer` | 已分配直做 Plan 或 Todo 的实现与验证 | high | 完全自治，不提交/不跑 /flow-simplify |
 | `scout` | 代码侦察 → context.md | low | 完全自治 |
 
 **设计原则：**
 - **决策前置**：spec/待办/plan 阶段已拍死所有决策（spec=产品、plan=技术、待办=执行细节），执行型 agent 遇到未覆盖的决策就停止并报告，绝不猜测或扩大范围。因此它们不依赖"中途回问主 agent"的通道，能跨 Pi / Claude Code / Codex 统一
 - **边界清晰**：子 agent 都不 commit、不跑 /flow-simplify（那是主 agent 在提交节点、经人工 checkpoint 后做的）
-- **票级自动完成**：每票领取为 `claimed`，实现、必要工程验证和审查通过后自动 `resolved`；远程同步 close，本地写状态即关闭，不等待人工功能验收或提交确认。人工验收集中到 Plan（无 Plan 时 Spec），`/flow-status` 分别显示工程完成与功能验收，旧 `code-complete` 只作兼容。详见[共享状态约定](./_agents/workflow-contract.md#状态与依赖)
+- **按 owner 完成工程**：领取真实直做 Plan 或 Todo，全部必需检查、review 和交付物通过才 resolved。Todo 同步原生关闭；直做 Plan 仍保留开放的人工验收单，必需验证未完时工程保持未完成。Acceptance 与 Git 授权单独处理，flow-status 读取实际 owner；旧 code-complete 按声明兼容。详见[状态约定](./_agents/workflow-contract.md#状态与依赖)
 - **小改动入口**：单票小改动可明确省略 spec/plan，必要决策、测试边界与验收写在待办中；下游按该约定执行
 - **测试组织**：优先复用测试文件和 fixtures，同类输入参数化；业务/bug 使用行为测试，纯重构做前后回归，文档/配置/样式采用适用检查。必要验证仍须通过，不按待办批量生成 test 文件。规则见[共享验证约定](./_agents/workflow-contract.md#验证方式与测试组织)
 - **进度查询**：`/flow-status` 只读聚合状态，不修改任何状态；scout 只负责复杂目录发现，状态判断由主会话完成
@@ -301,7 +305,7 @@ cd /path/to/xixiwu_skills
 2. **新仓库先运行 `/flow-init`**，确定 tracker、提交策略、执行模式/基础模型，并确认交互与产物语言
 3. 主流程按阶段顺序使用 `/命令` 触发；执行型阶段按 execution-mode 派子 agent 或主会话执行
 4. 遇到难调 bug 时使用 `/flow-debug`
-5. 后端待办完成且涉及对外端点时，用 `/flow-api` 产出契约给前端
+5. 直做 Plan 或 Todo 的后端工作完成且涉及对外端点时，用 `/flow-api` 产出契约给前端
 
 ## 文件结构
 

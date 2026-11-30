@@ -95,12 +95,16 @@ The templates retain fixed structure and protocol fields. Localize document pros
 Read the [shared contract](../_agents/workflow-contract.md). Include the common state/field conventions below and the mode-specific ownership/navigation rules.
 
 ```markdown
-## Todo conventions
+## Execution and Todo conventions
 
 - 执行待办统一称为 Todo，新标题使用 [Todo]；旧 [Ticket] / ticket 标签仅供兼容识别和复用，不批量改写历史条目
+- 默认 Spec → Plan → Do；Plan 记录 Execution: direct 或 todos，按独立分工／依赖／跟踪需要或用户要求决定，不按会话数强制建票
+- direct Plan 用自己的 Status:、By:、Blocked by: 与简短检查／证据记录维护工程状态；todos 模式由各票维护，Plan 只留设计与轻量链接索引，不复制任务状态和日志
+- 已有当前 Todo／领取／依赖继续有效，不因改用 direct 绕过；旧 Plan 缺字段按实际任务和证据兼容，不批量重置
 - Status values: ready / claimed / resolved / parked
 - ready = 待执行；claimed = 执行中或必要自动检查未通过
 - resolved = 本票实现、必要工程检查、审查和必需产物通过，自动关闭并解除票级依赖；parked = 搁置，不解除依赖
+- direct Plan 的 resolved 须覆盖本范围全部工程检查（含必需集成／浏览器验证）与交付物，只表示工程完成；其 Plan 验收单仍保持开放／待 review，直至真实用户验收，不当作 Todo 自动关闭
 - 人工功能验收集中到 Plan（无 Plan 时 Spec），使用 Acceptance: pending / accepted / changes-requested；票级关闭不等待该确认
 - 远程票同步实际 close 并复读状态；失败如实报告“工程完成 / 平台关闭未同步”，不谎报关闭成功
 - 每票使用 Status:、Parent:、Spec:、Plan:、Blocked by:；直接归属、spec 版本、plan 包和执行依赖分别记录
@@ -124,15 +128,15 @@ Issues and specs for this repo live as markdown files in `.scratch/`.
 - One feature per directory: `.scratch/<feature-slug>/`
 - The spec is `.scratch/<feature-slug>/spec.md`
 - A Spec may own one or several independent Plans: keep existing `.scratch/<feature>/plan.md`; new peer scopes use `.scratch/<feature>/plans/<scope-slug>.md`, one current artifact per scope
-- The Spec lists all actual references under Plans: (legacy singleton Plan: is compatible); each Plan records Parent:, Spec:, Scope:, its own approval/acceptance and Todos
+- The Spec lists references under Plans: (legacy Plan: is compatible); each Plan records Parent:, Spec:, Scope:, Execution:, its own approval/acceptance and direct engineering record or actual optional Todos
 - AI chooses the number from scope/independence unless the user specifies count/grouping; honor that directive, reporting an actual independence/coverage conflict before choosing an alternative
 - `.scratch/<feature>/INDEX.md` links the current Spec, all applicable scoped Plans and each Plan's own Todos/version provenance; create it when the first Spec or Todo is saved
 - Keep `.scratch/README.md` linked to each feature INDEX; preserve existing explanations and history
-- Use Parent: for direct ownership (Spec → peer Plans → each Plan's Todos; existing Epic optional); Todo numbering is feature-wide and metadata paths are feature-relative
+- Use Parent: for ownership (Spec → peer Plans → optional Todos; existing Epic optional); direct execution ends the tree at Plan. Optional Todo numbering is feature-wide and metadata paths are feature-relative
 - INDEX links point to real files and do not duplicate Todo statuses or approval state; `/flow-status` reads those from the source files
 - Todos are one file each at `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`, with a [Todo] title; never combine them into a single file
 - Every Todo follows the fields and states declared in Todo conventions below
-- API contracts produced by `/flow-api` live at `.scratch/<feature-slug>/contracts/<ticket-slug>.md`
+- API contracts use `.scratch/<feature-slug>/contracts/<ticket-slug>.md` for Todos; direct Plans use `contracts/plan-<plan-slug>.md`, preserving existing fragments
 - Small changes that skip Spec/Plan/Todo leave a record in `.scratch/<feature-slug>/changelog.md` (or an in-place edit to an existing Spec/Plan/Todo)
 - The project architecture diagram (when generated) is `.scratch/architecture.md`
 - Triage state is recorded as a `Status:` line near the top of each issue file
@@ -156,13 +160,13 @@ Issues and specs for this repo live in GitHub Issues on the connected remote. Us
 
 ## Artifact conventions
 
-- Spec、Plan、Todo 分别使用独立 issue；Plan issue 正文是现行技术方案，评论只记录讨论、批准依据和变更原因
+- Spec、Plan 及按需 Todo 各有独立 issue；默认已批准 Plan 可直做，缺 Todo 不算缺产物。Plan 正文是现行设计及紧凑执行入口，评论只记录讨论、批准依据与变更原因
 - Spec 正文用 Plans: 列出全部独立 Plan 的实际引用／范围，旧单 Plan: 兼容；每个 Plan issue 正文用 Spec:、Scope: 记录适用版本及负责范围，只列本 Plan 的 Todos
 - AI 按独立功能边界和耦合判断 Plan 数量；用户指定数量／分组优先，冲突时说明后询问，不用包编号或空壳凑数
-- Parent: 同步原生 Spec → 多个 Plan → 各自 Todos；每票只归属一个 Plan，已有 Epic 时作为 Spec 父级
+- Parent: 同步原生 Spec → 多个 Plan → 各自可选 Todos；每票只归属一个 Plan，已有 Epic 时作为 Spec 父级。direct Plan 工程 resolved 后仍开放等待其功能验收，非 Todo 关闭未同步
 - 新标题使用 [Spec] / [Plan] / [Todo]，类型标签默认 spec / plan / todo；可沿用明确配置的等价标签，旧 ticket 仅作历史兼容，不用于新待办；标签或原生关系失败时如实报告，不重复创建 issue
 - 先探测当前 CLI 的层级能力，必要时用 gh api；父级冲突不强制替换，规格版本迁移按共享约定核对
-- Todo 分别填写 Spec: 和 Plan:，后者格式为 <Plan issue 引用> / P<N>
+- Todo 分别填写 Spec: 和 Plan:；后者为真实 Plan 引用，仅在已有相关设计分组时追加 / P<N>，不为字段造包
 - Plan 正文记录待 review / 已批准状态；open/closed 不是批准状态
 - /flow-amend 仅就地更新受影响的 Plan issue，不创建 plan-vN；未受影响范围保留明确沿用依据及原批准／验收，历史票不因版本号变化重写
 - 每个 Plan 独立维护范围内验收，Spec 汇总引用及真正全局验收项，不重复同一验收状态；远程 issue 是主存，不额外维护本地方案副本

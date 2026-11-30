@@ -1,6 +1,6 @@
 ---
 name: flow-api
-description: "Extract code- and test-backed HTTP contract fragments for a just-completed backend ticket, especially projects without generated API documentation. The main session confirms scope; a contract-writer handles extraction."
+description: "Extract code- and test-backed HTTP contracts for completed backend work owned by a direct Plan or Todo, especially without generated API docs. The main session confirms scope; a contract-writer extracts it."
 ---
 
 # Flow API
@@ -11,13 +11,13 @@ Extract a contract fragment from completed backend work for frontend-agent integ
 
 ## When to use
 
-- A backend ticket is finishing, usually within `/flow-do`.
+- Backend work in a direct Plan or Todo is finishing, usually within `/flow-do`.
 - It adds or changes externally exposed HTTP endpoints.
 - A frontend agent needs the contract for integration.
 
 ## Core disciplines
 
-1. **One ticket, one fragment.** Cover that ticket's endpoints rather than the entire API.
+1. **One execution owner, one fragment.** Cover only the completed direct Plan/Todo's endpoints; no fabricated Todo or whole-API extraction.
 2. **Write for agents.** Prefer precise structure over narrative presentation.
 3. **Derive from code/tests**, not memory or invention.
 4. **Regenerate when interfaces change.**
@@ -26,7 +26,7 @@ Extract a contract fragment from completed backend work for frontend-agent integ
 
 ### Step 1: Confirm endpoint scope
 
-Read the ticket criteria and list the endpoints it added or changed. Example:
+Read the actual owner's criteria and list only its added/changed endpoints. A direct Plan reference is sufficient. Example:
 
 ```
 本待办涉及的端点：
@@ -42,9 +42,9 @@ Read `docs/agents/execution-mode.md`. If missing/invalid rather than subagent/in
 
 Use the selected model under the [shared model rules](../_agents/workflow-contract.md#基础模型); inline execution keeps the main-session model.
 
-In subagent mode, pass the contract-writer the ticket id/slug and criteria, feature slug for the output path, and route/validation/test locations.
+In subagent mode, pass the actual direct Plan or Todo reference, completed endpoint scope/criteria, feature and output slugs, and route/validation/test locations.
 
-It derives the contract in priority order: **tests → routes → types/validation → error handling**. Write `.scratch/<feature-slug>/contracts/<ticket-slug>.md`, one file per ticket and one block per endpoint. Every field must trace to code/tests; stop and ask if evidence is missing rather than inventing it.
+Derive in order: **tests → routes → types/validation → error handling**. Preserve Todo paths `contracts/<ticket-slug>.md`; direct Plans use `contracts/plan-<plan-slug>.md`. Use one file per actual owner and one block per endpoint. Every field must trace to code/tests; missing evidence is reported, not invented.
 
 In inline mode or an explicit override, follow `_agents/contract-writer.prompt.md` directly for extraction and block format. That role prompt is the sole execution source in both modes.
 
@@ -52,7 +52,7 @@ Contracts follow the same tracker as Specs/tickets. Local mode uses `.scratch/<f
 
 ### Step 3: Review the fragment
 
-Check that it covers only this ticket's endpoints, that error codes match the values the frontend branches on, and that types/required fields match validation.
+Check only the selected owner's completed endpoints, exact error codes used by callers, and code-backed types/required fields. A Plan association must not be mislabeled as a nonexistent Todo.
 
 ### Step 4: Regenerate after changes
 
@@ -62,7 +62,7 @@ If frontend integration finds a response/contract mismatch, report that the cont
 
 ## Output
 
-`.scratch/<feature-slug>/contracts/<ticket-slug>.md`, covering this ticket's endpoints.
+The owner's real local fragment or declared remote equivalent, covering only its completed endpoints. Direct Plan contracts do not imply whole-Plan engineering completion or user acceptance.
 
 ## Boundaries
 
@@ -74,4 +74,4 @@ If frontend integration finds a response/contract mismatch, report that the cont
 
 ## Related stages
 
-`/flow-do` triggers this for a backend endpoint ticket. Paths correspond to `/flow-todo`. Use `/flow-debug` to determine whether integration mismatches come from a stale contract or an implementation bug.
+Do triggers this for completed backend endpoint work under either owner. Preserve existing Todo fragment paths and use the Plan-prefixed path for direct execution. Debug whether an integration mismatch is stale documentation or an implementation defect.
