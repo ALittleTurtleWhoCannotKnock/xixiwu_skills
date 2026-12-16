@@ -69,6 +69,7 @@ def bundle_files(root=ROOT):
     files["SKILL.md"] = read_resource(root / "adapters/bundle-entry.md", root).replace("{{STAGE_LINKS}}", links).encode("utf-8")
     manifest = {"format": "dev-flow-bundle", "version": 1, "stages": [p.parent.name for p in skills],
                 "sha256": {name: hashlib.sha256(data).hexdigest() for name, data in sorted(files.items())}}
+    manifest["revision"] = hashlib.sha256(json.dumps(manifest["sha256"], sort_keys=True).encode()).hexdigest()
     files["bundle-manifest.json"] = (json.dumps(manifest, indent=2) + "\n").encode()
     if resource_size + len(files["bundle-manifest.json"]) > 8 << 20:
         raise ValueError("统一包超过宿主支持的资源上限。")
@@ -89,11 +90,23 @@ def build_bundle(output, root=ROOT):
     return output
 
 
+def check_bundle(output, root=ROOT):
+    files = bundle_files(root)
+    with zipfile.ZipFile(output) as archive:
+        if sorted(archive.namelist()) != sorted(files):
+            raise ValueError("归档资源列表与当前源码不一致，请重新打包。")
+        for name, expected in files.items():
+            if archive.getinfo(name).file_size != len(expected) or archive.read(name) != expected:
+                raise ValueError(f"归档与当前源码不一致，请重新打包：{name}")
+    return json.loads(files["bundle-manifest.json"])["revision"]
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="生成自包含 dev-flow.skill，不修改原有技能。")
     parser.add_argument("--output", type=Path, default=ROOT / "dist/dev-flow.skill")
+    parser.add_argument("--check", action="store_true", help="只读核对现有归档与当前源码，输出内容版本")
     args = parser.parse_args()
     try:
-        print(build_bundle(args.output))
-    except (OSError, UnicodeError, ValueError) as error:
+        print(check_bundle(args.output) if args.check else build_bundle(args.output))
+    except (OSError, UnicodeError, ValueError, zipfile.BadZipFile) as error:
         parser.exit(1, f"打包失败：{error}\n")

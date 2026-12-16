@@ -21,7 +21,7 @@ Skills and shared prompts link to the same checkout. Existing model selections a
     ↓
 /flow-clarify    Align requirements
     ↓
-/flow-spec       Define the product Spec
+/flow-spec       Save a draft for user review of the behavior and test boundaries
     ↓
 /flow-plan       Prepare the implementation design, with applicable approval
     ↓
@@ -42,11 +42,11 @@ Supporting skills: `/flow-amend` for changes to an implemented Spec, `/flow-debu
 | Set up a new repository or fill missing languages | `/flow-init` | Four settings: tracker, commit strategy, execution mode/model, and languages |
 | Requirements are still informal or might be misunderstood | `/flow-clarify` | Aligned requirements and CONTEXT.md |
 | Requirements are aligned and need a reviewable document | `/flow-spec` | Spec with seam analysis and Mermaid diagrams, saved to the tracker |
-| Spec is confirmed and needs an implementation approach | `/flow-plan` | Technical decisions, packages, change anchors, and validation strategy, with user approval |
+| Spec is confirmed and needs an implementation approach | `/flow-plan` | Mechanisms, change anchors, validation strategy and applicable technical review |
 | Independent execution ownership/dependencies/tracking are needed, or you request Todos | `/flow-todo` | Separate bounded work items; an approved direct Plan can skip this stage |
 | A Plan or actual Todo is approved and ready | `/flow-do` | Verified scoped code, engineering evidence and separate functional acceptance |
 | Do is complete and you want a local test pass | `/flow-e2e` | Real browser actions and pass/fail/untested results; no new test files by default |
-| An implemented Spec changes | `/flow-amend` | spec-v(N+1), updated INDEX, and follow-on Todos |
+| An implemented Spec changes | `/flow-amend` | Pending delta → human confirmation → promotion and scoped Plan updates |
 | Check current progress | `/flow-status` | Read-only stage, Status, blocker, and next-action snapshot |
 | A backend Todo involves endpoints | `/flow-api`, triggered by /flow-do | API contract fragments |
 | Prepare a commit | `/flow-simplify`, triggered by /flow-do | Cleaned-up code and a human checkpoint |
@@ -169,14 +169,18 @@ First choose whether this invocation should also generate an HTML Spec reading v
 The agent reads `docs/agents/issue-tracker.md`, then:
 
 1. **Analyzes test seams:** prefer the highest existing boundary and confirm it with you.
-2. Writes a **four-section Spec:** problem, non-goals, approach (functional flow, seams, and key decisions), and written module impact. A sequence diagram explains interactions between participants.
+2. Introduces the users, goal and scope, then writes a section for each **named page or feature**. Find a control there to see when it is available, what happens on use and where the user goes next. When a page has known controls but no usable mockup, a labeled plain-text wireframe shows their grouping and flags suggested placement. Available prototypes, wording and spoken feedback appear with the behavior they describe. For a CLI or background workflow, look up the business operation. A flowchart connects the journey, a sequence diagram shows who responds when, and concrete acceptance examples and written impact close the Spec.
 3. Saves it to the declared tracker:
    - Local: `.scratch/<feature-slug>/spec.md`.
    - GitHub/GitLab: a Spec issue.
 
+Keep reusable domain terms in root `CONTEXT.md`. Keep feature-specific limits with the Spec. For cross-document work, reuse or assign stable scenario IDs. Walk each feature through success, failure and important boundaries. Check that data and destinations agree across text, both diagrams and acceptance examples. See the [notification walkthrough in Chinese](./_agents/examples/notifications.zh-CN.md).
+
+A draft carries `Revision: v1-r1` and `Spec review: pending`. INDEX links it under `**待审规格**` with `**当前版本**: none` before first confirmation. After user review of the saved behavior and test boundaries, record `Spec review: confirmed (v1-r1, actual reply reference, scope)` and promote the link. Review changed product revisions again. Navigation edits preserve confirmation. Use actual evidence for legacy Specs.
+
 If an Epic is specified, it owns the Spec; otherwise the Spec is the feature entry. Local mode creates `INDEX.md` and `.scratch/README.md` navigation from this stage onward. GitHub uses native parent/sub-issue relationships and type labels.
 
-When HTML is requested, generate it from the saved Spec. Local output is usually `spec.html` beside the source, or `spec-v2.html` for a versioned Spec. Preserve the four sections, source, version, generation time, and chosen language, with collapsible technical details. Without a request, do not load the HTML template or create a reading file or entry point.
+When HTML is requested, generate it from the saved Spec. Local output is usually `spec.html` beside the source, or `spec-v2.html` for a versioned Spec. The contents links follow the actual source headings, including those of an older Spec. Keep references beside their rules and preserve the source, version, generation time and chosen language. Without a request, do not load the HTML template or create a reading file or entry point.
 
 For a remote tracker, the complete Spec stays in its issue; local HTML is a reading snapshot. Add an online link only when an authorized publishing channel exists and its address is verified. Otherwise deliver the local file without presenting a machine path as a shared URL or automatically committing, enabling Pages, or deploying. If an old view is not refreshed after a Spec change, mark it stale or remove its current-reading link while retaining the historical file.
 
@@ -205,6 +209,8 @@ Each Plan explains:
 - Responsibilities, data/contracts and the relevant state/validation/consistency/failure mechanisms; explain why the parts produce the Spec's observable outcomes rather than listing components.
 - Grounded change anchors, important implementation order, risks and scoped engineering checks, using existing tests/fixtures where possible. Verify existing attachment points before work and future targets at their creation phase.
 - Its functional-acceptance subset and the actual user/delegated technical approval. Material unresolved decisions remain visible and block dependent execution.
+
+During [readiness review](./flow-plan/SKILL.md#readiness), trace each scenario group to its mechanism, change anchor, verification action and expected result. Check the revision and scope of the `context.md` code brief and refresh stale evidence. Record material gaps in the Plan without adding another document or approval round.
 
 Keep one artifact per scope: legacy `.scratch/<feature>/plan.md`, new `plans/<scope>.md`, or one independent remote Plan issue. Parent identifies the Spec, Spec its applicable version and Scope the owned criteria. Backlink the full Plans list from the Spec, retaining legacy singleton references. Remote bodies remain authoritative; comments hold discussion/evidence, not another blueprint. Maintain real local/native ownership and only the configured Project.
 
@@ -251,7 +257,7 @@ The agent:
    - Local: `.scratch/<feature-slug>/issues/<NN>-<slug>.md`. Number feature-wide from 01, continue after the highest existing number, and put blockers first. Never merge all records into one file.
    - GitHub/GitLab: one issue per Todo.
 
-Remote Todos use `Spec: <Spec version reference>` and `Plan: <independent Plan issue> / P<N>`, then backlink from their owning Plan. Locally, `plans/<scope>.md#P<N>` identifies the actual Plan; legacy `plan.md#P<N>` remains valid.
+Each Todo links its scenario and records inputs, boundaries, blockers and observable success criteria. Remotely use `Spec: <Spec version reference>` and `Plan: <independent Plan issue>`. Locally use `plans/<scope>.md` or the existing `plan.md`. Append `/ P<N>` or `#P<N>` only for a relevant existing design group.
 
 New titles use `[Todo]`, with the default GitHub type label `todo`. Local titles, Plan lists, INDEX, and `/flow-status` groups use the same naming. Discover and reuse legacy `[Ticket]`/`ticket` aliases too; a naming difference is not a reason to recreate work.
 
@@ -308,7 +314,7 @@ Main session                              Sub-agent (execution-mode=subagent)
   ├─ 3.5 Correct direction errors             │
   │     ├─ Inspect actual architecture        │
   │     ├─ Correct the Todo and classify      │
-  │     ├─ Update Spec if understanding changed│
+  │     ├─ Review changed product rules again│
   │     └─ Redispatch; stop after two consecutive errors
   ├─ 4. Inspect report ←──────────────────────┘
   │     Are criteria met and checks passing?
@@ -328,7 +334,7 @@ Main session                              Sub-agent (execution-mode=subagent)
 
 - **Sub-agents do not commit or invoke /flow-simplify.** The main session owns those steps at the commit checkpoint, with your confirmation.
 - **An uncovered decision stops execution and is reported.** The worker does not guess or expand scope; the product and execution decisions should already be settled.
-- **A direction error triggers Step 3.5.** If the proposed approach does not fit the architecture, the main session inspects it, corrects the Todo, decides whether the Spec must change, and redispatches. Stop for human alignment after two consecutive direction errors on the same Todo.
+- **A direction error triggers Step 3.5.** Update the owning Plan or small Todo for technical corrections. Review changed product behavior or validation boundaries with the user before revising the design. Stop for human alignment after two consecutive direction errors.
 - **Never commit proactively.** Passing all checks does not replace the human checkpoint.
 - **Engineering completion, functional acceptance, and Git are separate.** Once its implementation, required engineering checks, and review pass, a Todo becomes `resolved`, closes automatically, and releases downstream work. Under squash, upstream Todos need not be committed first. Plan/Spec Acceptance owns human functional review; neither an uncommitted tree nor pending acceptance delays a qualified engineering Todo.
 - **In inline mode**, the main session follows `_agents/implementer.prompt.md` directly, with the same implementation and verification rules and no new sub-process.
@@ -339,7 +345,7 @@ Choose verification before implementing. For behavior and bugs, first reproduce 
 
 - Working code with tests.
 - Reviewed changes; cleanup and a commit only at the explicitly authorized checkpoint. Otherwise leave changes in the working tree.
-- Updated Todo states.
+- The actual owner's engineering record. Use `Engineering checks` for expected and observed results or blocked checks. `Functional acceptance` points to the human review. Only a user's functional verdict changes `Acceptance`.
 
 ---
 
@@ -373,7 +379,7 @@ After Do, you can say:
 
 The agent derives scope from the latest Do, Todo, and Plan/Spec, starts or reuses the local service, and operates the completed feature in a real browser. It checks the main path and relevant exceptions, then reports actual outcomes, reproduction steps, and untested areas. It reuses known scope and asks only when the target, login, or required environment is unresolved. Verify the actual backend/data destination before startup and honor project read/write restrictions.
 
-Use available browser tools or an existing project runner by default. A new E2E framework or maintained test files are not prerequisites. Opening a page is not proof the feature passes, and browser results do not replace human Plan/Spec acceptance. To retain regression coverage, explicitly ask to add maintained E2E tests for the flow, then follow the [maintained-test guide](./flow-e2e/references/maintained-tests.md), reuse or add tests, and actually run them.
+Use available browser tools or an existing project runner by default. A new E2E framework or maintained test files are not prerequisites. Opening a page is not proof the feature passes, and browser results do not replace human Plan/Spec acceptance. For required checks, the designated writer records the tested version, environment, expected and observed results, outstanding checks and evidence with the engineering owner. To retain regression coverage, explicitly ask to add maintained E2E tests for the flow, then follow the [maintained-test guide](./flow-e2e/references/maintained-tests.md), reuse or add tests, and actually run them.
 
 ### `/flow-simplify` — Code cleanup
 
@@ -381,22 +387,22 @@ Use available browser tools or an existing project runner by default. A new E2E 
 
 | Strategy | Trigger | Scope |
 |----------|---------|-------|
-| per-ticket | Before each Todo's commit | That Todo's diff |
+| per-ticket | Before committing a direct Plan or Todo | That owner's diff |
 | squash | Before the combined commit | Accumulated diff |
 
 The sub-agent reviews and fixes reuse, quality, and efficiency issues, **without committing**, then reports. The main session shows the report and **waits for your confirmation** before committing.
 
 ### `/flow-api` — API contract extraction
 
-**Triggered by `/flow-do` when a backend Todo involves public endpoints; it may also be invoked manually.**
+**Triggered by `/flow-do` when a backend Plan or Todo involves public endpoints; it may also be invoked manually.**
 
-The main session confirms the actual direct Plan/Todo endpoints and delegates code/test-backed extraction to contract-writer. Preserve `.scratch/<feature>/contracts/<ticket>.md` for Todos; direct Plans use `contracts/plan-<plan-slug>.md`, with the real Plan association. Every field must be traceable to code, with no invented details. Frontend agents use the result for integration.
+The main session confirms the actual direct Plan/Todo endpoints and delegates code/test-backed extraction to contract-writer. Preserve `.scratch/<feature>/contracts/<ticket>.md` for Todos; direct Plans use `contracts/plan-<plan-slug>.md`, with the real Plan association. Preserve authentication structure and replace credentials and private values with placeholders. Separate implementation evidence, available test cases and observed execution results for each response.
 
 ### `/flow-amend` — Requirement changes
 
 **Use when an implemented Spec changes, without restarting the whole workflow.**
 
-Clarify only the increment → assess depth within affected scopes → save the Spec version and current Plan registry → update affected Plans in place → prepare direct execution or required optional Todos. Preserve unchanged Plans' implementation, approvals, acceptance, and historical Todos with explicit scope-applicability evidence. A new independent scope may add a Plan; do not copy an existing scope into a plan-vN document. Update only changed business flows and module impact.
+Clarify only the increment → assess depth within affected scopes → register a pending Spec → confirm the saved revision with the user → promote it → update affected Plans in place → prepare direct execution or required optional Todos. Preserve unchanged Plans' implementation, approvals, acceptance, and historical Todos with explicit scope-applicability evidence. A new independent scope may add a Plan; do not copy an existing scope into a plan-vN document. Update only changed business flows and module impact.
 
 Synchronize Parent/Spec navigation only with verified same-feature identity, a fresh read, and applicable authorization. Reference changes do not reset unrelated scopes. Historical Todos retain their version and state. INDEX/Spec lists all applicable Plans and their own Todos. `/flow-status` reports each Plan's engineering, closure sync, and acceptance read-only before summarizing the whole Spec; one Plan's state is not the feature's entire state.
 
@@ -424,7 +430,7 @@ Day 1 AM           Day 1 PM           Day 2 AM           Day 2 PM           Day 
     │                  │                  │                  │                  │
     ▼                  ▼                  ▼                  ▼                  ▼
 Four settings:     Requirements:      Product Spec:      Blueprint:         Split Todos:
-- local tracker    - sign-in          - four sections    - decision table   - 01 prefactor
+- local tracker    - sign-in          - feature details  - decision table   - 01 prefactor
 - squash commits   - max depth 3      - HTTP API seam    - packages P1..Pn  - 02 model/API
 - sub-agent mode   - word filtering   - .scratch/        - risks            - 03 nesting
                    update CONTEXT.md    .../spec.md      (human review)     (dependencies/P)
@@ -490,7 +496,7 @@ project/
 | Sub-agent boundaries | No commits or /flow-simplify; stop/report uncovered decisions; direction errors trigger Step 3.5 |
 | Never commit proactively | Every stage/agent leaves changes in the working tree without your explicit instruction |
 | Overrides | Four settings are project defaults; an explicit task request may override the relevant setting |
-| Interactive work stays in the main session | flow-clarify/flow-debug/flow-spec/flow-plan/flow-todo need a user conversation rather than isolated execution |
+| Standalone interactive work stays in the main session | flow-clarify/flow-debug/flow-spec/flow-plan/flow-todo need a user conversation rather than isolated execution |
 
 ---
 

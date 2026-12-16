@@ -33,6 +33,8 @@ Read the [shared contract](../_agents/workflow-contract.md) and target tracker d
 
 Follow the [execution-owner rules](../_agents/workflow-contract.md#Plan直做与可选Todo). A request may identify a Plan or Todo. For `Execution: direct`, use that Plan's engineering record without creating a Todo. For `Execution: todos`, select the relevant actual tasks. Existing applicable Todos/claims/dependencies cannot be bypassed by executing their parent directly; report conflicting ownership. Preserve legacy inference and explicit small-Todo omissions.
 
+Verify [Spec review evidence](../_agents/workflow-contract.md#spec-review) before taking a claim. Hold work that relies on an unconfirmed change or an invalidated Plan. Preserve explicit small-Todo omissions.
+
 Read the exact Plan/Scope, applicable approval and Spec criteria, plus the Todo body when used. P<N> is optional; follow it when present without inventing one. A peer Plan's P1/approval is not a substitute. Native closed state is not approval; use the authoritative body.
 
 Verify all actual blockers and external conditions. Resolved releases dependencies under the tracker; legacy code-complete needs declared semantics and engineering evidence. Before execution, change the selected owner's ready to claimed and record the executor (locally `By:` may accompany Status). Do not take another executor's claim; only explicitly confirmed stale claims may be reassigned.
@@ -72,33 +74,17 @@ Inline execution follows the implementation/validation procedure in `_agents/imp
 
 ### Step 3.5: Correct a wrong direction
 
-Use when the ticket's technical approach conflicts with actual architecture or when an anchor that should already exist has unexpectedly moved/disappeared. A future target not yet due is not an error; honor its creation phase.
+Use when the selected Plan or Todo conflicts with actual architecture or when an anchor that should already exist has unexpectedly moved/disappeared. A future target not yet due is not an error; honor its creation phase.
 
 1. Inspect actual architecture, channels, flow, and boundaries. Explain why the assumption fails; locate unexpectedly renamed/moved symbols.
-2. Update the owning Plan's design/anchors first, or a small Todo's decisions when no Plan exists. Revise affected execution scope/criteria and record the old assumption, correction and evidence. Preserve unrelated Plans and avoid copying anchors into task bodies.
-3. Determine whether to revise the Spec:
-
-| Correction | Meaning | Spec action |
-|------------|---------|-------------|
-| Understanding correction | Changes how the approach really works: channel, responsibility, or flow | Must update the Spec |
-| Implementation detail | Names/parameters/internal structure without changed meaning | Keep in ticket/plan |
-| New constraint/boundary | Compatibility, debouncing, validation, etc. | Update Spec if it affects later work or requirement understanding |
-
-If the plan is technically unable to satisfy a product decision, report the conflict and obtain user confirmation before changing that product decision. Update the same plan body too.
-
-4. For understanding corrections/necessary constraints, update the current Spec's approach, business flow, sequence, or decisions. Write locally or to the authoritative remote body; technical plan corrections stay in the independent Plan body, not Spec comments. Example stamp:
-
-```
-> 修正（ticket NN）：[一句话说明修正内容 + 依据]。原理解 [X] 在现有架构不成立，修正为 [Y]。
-```
-
-This corrects a still-working Spec in place, without a new version. `/flow-amend` versions already implemented requirements.
-
+2. Classify the discrepancy before editing. For internal mechanisms or moved symbols with no product or validation change, have the authorized design owner correct the Plan or self-contained Todo. Record the old assumption, correction, affected checks and evidence. Re-review changed technical decisions under the applicable authority.
+3. For changed behavior, public guarantees, validation boundaries or infeasible product decisions, pause affected work. In a team, return the discrepancy to Flow for scope alignment and the Spec writer for [saved revision review](../_agents/workflow-contract.md#spec-review). Follow the same gates inline. Keep prior content retrievable. A working draft may advance its revision in place. Use /flow-amend for implemented scope.
+4. After confirmation have Planning update the same affected Plan and reassess approval, anchors, tasks and checks. Preserve unrelated scopes and claims. Resume only after the corrected design is ready.
 5. Redispatch the corrected execution scope. If the same owner produces direction errors on **two consecutive attempts**, stop automatic correction/redispatch for human alignment or a return to flow-spec; do not reset attempts by changing owner or execution mode.
 
 ### Step 4: Review engineering completion
 
-Check the report on two axes:
+Use the implementer's `Engineering checks` and actual evidence. In older reports, `Acceptance: met` means assigned checks only. Only an actual user verdict may update the owner's `Acceptance`. Check the report on two axes:
 
 **A. Completion:** Does code satisfy the selected owner's full engineering scope and checks? A direct Plan must cover all its owned criteria, required integrated checks and artifacts; a partial task result is not enough. Hand only genuine human product/experience acceptance to Plan/Spec with provenance. Required engineering checks must pass; explain inapplicable checks. Review test reuse, justified additions and observable behavior coverage.
 
@@ -116,7 +102,7 @@ Check drift against both product and technical decisions. Treat deviations as P0
 - Generate required `/flow-api` deliverables for changed external endpoints, using the actual Plan or Todo owner.
 - Only after implementation, all required checks, review and artifacts pass, the designated supervisor/status writer records `Status: resolved` with concise current evidence. Children only report. If required verification remains, keep claimed and hand off its exact scope/code/evidence.
 - A Todo synchronizes native close and reads back actual state. A direct Plan retains its Plan identity and stays open/review-pending for human Acceptance; resolved/open is expected at this owner, not a closure-sync error.
-- Register real human acceptance items separately. Failed/unrun engineering checks cannot be moved upward to justify completion. Record commands/results and verifiable artifact links rather than filling the design with logs.
+- Register human acceptance separately. Save [compact verification evidence](../_agents/workflow-contract.md#验证方式与测试组织) with the owner, including any required browser results. Failed/unrun checks stay incomplete.
 - Release applicable execution dependencies and continue eligible work. Report failed Todo close separately from engineering completion; do not invent closure, redo passed work or retry indefinitely.
 
 ### Step 5: Cleanup and commit independently

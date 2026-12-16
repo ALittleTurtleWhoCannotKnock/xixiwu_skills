@@ -15,7 +15,7 @@ Read `docs/agents/commit-strategy.md` rather than relying on the user to trigger
 
 | Strategy | Trigger | Scope |
 |----------|---------|-------|
-| per-ticket | Before each ticket commit | This ticket's uncommitted diff |
+| per-ticket | Before committing a direct Plan or Todo | Only that owner's uncommitted changes |
 | squash | Before the feature's combined commit | Changes from the feature base to the working tree |
 
 The feature base is the feature/main (or master) merge base, e.g. `git merge-base main HEAD`. Include this feature's changes rather than unrelated main updates. If main changed substantially, consider rebasing before the review to keep its scope clear.

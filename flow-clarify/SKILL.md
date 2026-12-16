@@ -45,7 +45,7 @@ Identify project terms and confirm their definitions with the user. Example:
 
 ### Step 3: Update CONTEXT.md
 
-Once aligned, write the confirmed terms to `CONTEXT.md` at the project root. Example structure:
+Keep only confirmed, durable domain terms in root `CONTEXT.md`. Reuse existing definitions. Feature-specific limits, UI decisions and temporary assumptions belong in the requirement summary or Spec. Skip glossary edits when no reusable term changed. Example:
 
 ```markdown
 # CONTEXT.md
@@ -54,7 +54,7 @@ Once aligned, write the confirmed terms to `CONTEXT.md` at the project root. Exa
 
 ### Export
 **定义**: 管理员触发，将用户数据生成为 CSV 文件，异步处理后邮件通知下载
-**边界**: 仅支持 CSV，不支持 Excel；单文件最大 10 万行
+**边界**: 生成可下载文件，普通列表查询不计入导出
 **相关模块**: exports, csv-generator, notification
 
 ### Materialization Cascade
@@ -64,12 +64,12 @@ Once aligned, write the confirmed terms to `CONTEXT.md` at the project root. Exa
 
 ### Step 4: Confirm alignment
 
-Summarize the scope, exclusions, important decisions, and changes to CONTEXT.md.
+Summarize users, scope, exclusions, consequential rules and open questions. In Flow-led intake preserve the user's reply to the complete summary for the writer. A detail answer leaves intake open. Keep the saved Spec review separate.
 
 ## Outputs
 
 - Unambiguous requirements.
-- Updated project glossary in `CONTEXT.md`.
+- Confirmed reusable terms in `CONTEXT.md` when applicable.
 
 ## Next
 

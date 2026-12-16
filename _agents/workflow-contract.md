@@ -4,6 +4,25 @@ Workflow skills and the implementer share these field formats/default semantics.
 
 Resolve interaction/artifact preferences from the target repository's language.md using the supervisor-supplied or adapter-appended policy (`_agents/language-policy.md`). Ordinary work may use a temporary fallback for missing preferences, without saving inferred defaults.
 
+<a name="spec-review"></a>
+## Decisions and Spec review
+
+| Decision | Evidence and owner | What it enables |
+|---|---|---|
+| Requirement agreement | User reply to the complete scope summary in the intake discussion, where required | Drafting the Spec |
+| Spec review | User reply to the saved product revision, scope and validation boundaries, referenced from that Spec | Planning the confirmed scope |
+| Technical approval | Plan `**状态**` and evidence of user approval or authorized technical review | Preparing direct execution or separate Todos |
+| Engineering completion | Direct Plan or Todo `Status` and required check, review and artifact evidence | Engineering delivery of that scope |
+| Functional acceptance | `Acceptance` and the user's actual functional verdict at the owning Plan or Spec | Acceptance of the verified scope |
+
+None grants Git or deployment permission. Preserve the explicit small-change omissions below.
+
+1. Give a new draft a stable revision within its Spec version, e.g. `Revision: v2-r1` or a tracker revision. Write `Spec review: pending`. On product edits or changed validation boundaries, retain previous evidence as history, advance the revision and present the new content. Backlinks, review stamps and navigation alone leave the revision intact.
+2. Register the draft as **pending** on save. Locally use `**待审规格**: [v2](spec-v2.md)` in INDEX. Keep `**当前版本**` on the effective Spec, or `none` before first confirmation. Remotely use the declared version convention, keeping the effective content retrievable even in a shared issue. Reuse the candidate on retry. Never overwrite the only confirmed copy or select by highest filename.
+3. In the review request retain a stable reference to the content presented (tracker revision, snapshot or a verifiable record of the rules and checks). Before promotion reread that content, the actual user reply, current source and registry. Resolve any conflict or material open question first. Record e.g. `Spec review: confirmed (v2-r1, <reply reference>, <scope>)` on the Spec and retain the real evidence. A plain stamp, summary approval, generic resume, silence, older reply or host completion is insufficient. If the content changed under the same label, present it with a fresh revision. For local-only replies keep a dated attributable excerpt tied to the reviewed content if no durable link exists.
+4. Promote only the matching confirmed revision, remove its pending pointer, and preserve prior history and peer references. Reconcile interrupted writes by fresh reads. A pending change holds only affected work. Never execute changed scope from the prior approval. Recheck the affected Plan before execution. A partial reply leaves uncovered decisions pending.
+5. Read legacy records by actual content and matching confirmation evidence, including existing discussion records. Missing proof is unknown. Request only the missing decision before dependent work. Preserve verified prior progress and avoid rewriting historical artifacts.
+
 <a name="执行任务与Todo"></a>
 ## Prepare bounded execution before dispatch
 
@@ -90,7 +109,7 @@ Infer missing legacy Parent only from explicit Plan/Spec and label the inference
 ### Local files
 
 - Retain flat spec*.md, existing plan.md and issues/<NN>-<slug>.md. New peer scopes may use plans/<scope-slug>.md; do not move old artifacts or create P<N> package directories merely to mimic the tree. Metadata paths remain feature-relative; Markdown links resolve from their containing file.
-- Create/update feature INDEX when the first Spec or execution artifact is saved, then synchronize touched relationships. List every current Plan, any actual nested Todos and applicable Spec provenance, preserving history. Continue optional Todo numbering across the feature. P<N> is internal grouping, not another parent or a substitute for a separate Plan.
+- Create/update feature INDEX on first save. Keep [effective and pending Spec links](#spec-review) distinct. List every current Plan, actual nested Todos and applicable Spec provenance, preserving history. Continue optional Todo numbering across the feature.
 - INDEX Markdown links are relative to INDEX and must locate real files. Missing/intentionally omitted artifacts use none/reason rather than placeholders or broken links. Label historical versions/tickets; all tickets on one Plan are not necessarily the current execution layer.
 - INDEX is navigation/current-version provenance, not copied plan text, ticket Status, or approval. Read state from originals. Reread relevant references before writes and report concurrent conflicts rather than overwriting.
 - Root `.scratch/README.md` links features to their INDEX, preserving other notes. Legacy work without INDEX may link its directory. Queries do not create indexes.
@@ -100,6 +119,7 @@ Example containing actual existing artifacts only:
 ```markdown
 # Feature: export
 **当前版本**: [spec-v2.md](spec-v2.md)
+**待审规格**: [spec-v3.md](spec-v3.md)
 Plan: [plan.md](plan.md)
 
 ## 层级
@@ -143,12 +163,13 @@ Spec: spec.md
 Plan: plan.md#P2
 Blocked by: 01-prefactor
 
-**描述**: 创建和查询评论
+**描述**: 已登录用户在可评论的文章下创建评论并查询。沿用 Plan 中的鉴权和错误约定，回复不在本票范围。
 **测试 seam**: HTTP API
 **验证方式**: 在已有 API 测试文件中补充行为用例，复用 fixtures，先复现失败再实现
-**测试用例**: 创建成功、查询列表、未登录返回 401
 **验收标准**:
-- 创建和查询接口符合约定
+- 登录用户提交合法评论返回 201，随后的列表查询按 ID 找到相同内容。
+- 未登录提交返回 401，查询确认未产生新评论。
+- 已有评论列表回归通过。
 ```
 
 - Parent is direct ownership, not a blocker; an absent Plan does not force creating one.
@@ -177,6 +198,8 @@ Skill instructions or workflow documents that change decisions need observable b
 **Test organization:** Reuse test files and fixtures, parameterizing/subtesting related cases. New files need a missing independent boundary or project convention, with a reason; impose neither a file-count ceiling nor one giant file. Reuse coverage that already demonstrates acceptance. Additional unit/service/API/E2E layers should cover distinct risks rather than duplicate each other. Assert observable behavior/contracts, not implementation copies or string presence; fewer files must not weaken checks.
 
 **Regression versus probes:** Keep valuable regressions in the maintained suite. Put one-off probes/harnesses in system temp storage and record results. Remove only this run's temporary artifacts, not preexisting tests. When moving a probe into maintained tests, establish equivalent coverage first. Report chosen strategy, reused/new locations, actual commands/results, and justified exclusions; failed/unrun mandatory checks remain blockers.
+
+**Resumable evidence:** For each required check, retain the scenario or scope, tested revision or working-tree changes, environment, command or action, expected and observed result, and `passed / failed / blocked / unrun` with any reason. Record a compact result or durable evidence link with the actual owner, including unresolved work. Group shared checks by the criteria they cover. Redact credentials and private data. A later pass must apply to the same behavior, code and environment.
 
 <a name="状态与依赖"></a>
 ## States and dependencies

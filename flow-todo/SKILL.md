@@ -31,7 +31,7 @@ Apply [execution ownership](../_agents/workflow-contract.md#Plan直做与可选T
 
 ### Step 0: Read the plan
 
-Follow the selected Todo's singular `Plan:` or the Spec's `Plans:`/legacy `Plan:` to the actual scoped artifacts and their P<N>. Respect a user-selected Plan subset; for a request covering the Spec, process its approved current Plans separately rather than silently choosing the first. Read each body, Scope, applicable Spec provenance and actual approval; closed state is not approval. One Plan awaiting approval does not prevent ticketing another approved independent scope. Reuse valid authorization without asking again.
+Follow the selected Todo's singular `Plan:` or the Spec's `Plans:`/legacy `Plan:` to the actual scoped artifacts and their P<N>. Respect a user-selected Plan subset; for a request covering the Spec, process its approved current Plans separately rather than silently choosing the first. Verify each Scope, [Spec confirmation](../_agents/workflow-contract.md#spec-review) and actual Plan approval before preparing tasks. One Plan awaiting approval does not prevent ticketing another approved independent scope. Reuse valid authorization without asking again.
 
 If the plan is missing:
 - Cross-package medium/larger work must first use `/flow-plan`.
@@ -86,7 +86,7 @@ Use the shared template. Each Todo has one Parent Plan and one Plan reference to
 
 Under the [validation rules](../_agents/workflow-contract.md#验证方式与测试组织), specify existing tests/fixtures or checks and missing coverage in the validation field. Do not assume a new test file per ticket. Add one only for a genuinely independent boundary or project convention. Docs/config/refactors use applicable checks rather than artificial red-green work.
 
-Ticket criteria are verifiable engineering completion conditions. Centralize human product/experience/end-to-end functional acceptance in the Plan, or Spec if no Plan exists, and reference that entry. Initialize the fallback Spec acceptance area as pending when needed. Waiting for per-ticket user acceptance or Git confirmation is not a closure criterion. Required engineering checks cannot be moved upward and skipped.
+Use the [Todo example](../_agents/workflow-contract.md#ticket-字段). Link the relevant scenario IDs or headings, name prepared inputs and exclusions, and give concrete observable completion criteria. Replace generic claims such as “matches the contract” with actual output, state changes and expected behavior on failure. Centralize human product/experience/end-to-end functional acceptance in the Plan, or Spec if no Plan exists, and reference that entry. Initialize the fallback Spec acceptance area as pending when needed. Waiting for per-ticket user acceptance or Git confirmation is not a closure criterion. Required engineering checks cannot be moved upward and skipped.
 
 Examples: locally `Spec: spec.md`, `Parent: plans/import.md`, `Plan: plans/import.md#P1`, `Blocked by: 01-parse`; legacy `plan.md#P2` remains valid. Remotely use the actual Plan issue/P<N> and its own Todo blockers. Keep rationale/anchors in the owning Plan; preserve intentional small-change omissions.
 

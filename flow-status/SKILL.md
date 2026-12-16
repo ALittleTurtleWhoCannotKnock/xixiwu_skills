@@ -26,8 +26,8 @@ Read this tracker's Status values dynamically. New defaults are ready/claimed/re
 ### Step 3: Read authoritative records
 
 Locally inspect:
-1. INDEX, if present: current Spec/evolution and real navigation links. Cross-check body fields; the index does not prove ticket state or approval.
-2. The referenced Spec; without INDEX use spec.md or latest spec-vN.md.
+1. INDEX or equivalent tracker navigation, including effective and pending links. Check for unlisted draft candidates and missing links. Report a candidate separately without promoting it.
+2. Inspect the [Spec review evidence](../_agents/workflow-contract.md#spec-review) for each relevant revision, including the actual user reply and any current question. Without INDEX use confirmed provenance, including Plan bindings and change history. A filename, `none`, or the most recent edit alone never selects a confirmed version.
 3. Individual issue files: declared Status, Parent, distinct Spec/Plan, dependencies, title/number. Infer missing Parent only from explicit Plan/Spec, label the inference, and never rewrite it. Support legacy `**来源**:`, `**依赖**:`, `**阻塞**:`; conflicting repeated fields make dependency status unknown, not silently ignored.
 4. Each current Plan: identity, Parent/Spec/Scope, approval, Execution and scoped acceptance. Read its direct Status/claim/checks/evidence, or its actual applicable Todos under the shared ownership rules. Optional P<N> stays qualified. Zero Todos is valid for direct execution; never invent missing work items.
 5. Generated contract filenames.
@@ -61,10 +61,13 @@ Version continuation is **not Parent ownership**. Historical Todos retain their 
 
 ### Step 4: Determine stage
 
-Apply this priority per Plan, distinguishing direct owners from Todo execution and listing history separately. Preserve legacy inference; missing Execution does not invalidate already verified completed work. Conflicting direct/task ownership is incomplete state, never permission to bypass claims. One pending/blocked Plan does not stop another approved independent scope. Summarize Spec coverage and distinct global checks; counts prove neither approval nor completion.
+First report the effective baseline and the review still needed, even when the previous Plan is accepted. Show the next action per scope. Preserve verified history, intentional small-work omissions and legacy inference. Missing Execution alone does not invalidate completed work. Block only work affected by a conflict or pending change. Summarize Spec coverage and distinct global checks separately.
 
 | Condition | Stage |
 |-----------|-------|
+| Pending initial Spec or amendment, or a reply for an older draft | Awaiting user review of the named saved revision. Keep the effective baseline separate |
+| Confirmation missing, conflicting or unverifiable for required scope | Confirmation unknown. Identify the missing evidence before planning or executing that scope |
+| Current reply verified but promotion or affected Plan update incomplete | Report the exact remaining transition. Do not dispatch from stale bindings |
 | No Spec and no tickets | Requirements/planning not started |
 | Required referenced Spec/Plan missing without intentional omission | Incomplete state |
 | Current plan unapproved | Awaiting plan review; related ready tickets cannot start |
@@ -82,8 +85,7 @@ Apply this priority per Plan, distinguishing direct owners from Todo execution a
 | All resolved, accepted with applicable-scope user evidence | Functionally accepted |
 | All resolved, both Spec/Plan intentionally omitted | Engineering complete/no independent functional acceptance declared |
 | All resolved, acceptance state/evidence missing | Engineering complete/acceptance record incomplete |
-| No tickets, Spec without plan | Awaiting blueprint or intentional small-ticket path |
-| No tickets, plan unapproved | Awaiting plan review |
+| Confirmed Spec without a Plan or tickets | Awaiting blueprint or intentional small-ticket path |
 | No tasks, approved Plan without an established engineering owner/checks | Prepare direct execution or required separate tasks; no mandatory ticketing |
 
 Explicit none/reason with complete small-ticket decisions is valid. Plan approval comes from its stamp and applicable user/delegated review evidence, not native closed state. Show a claimed ticket's executor; multiple claims get a concurrency notice.
@@ -98,7 +100,8 @@ Then report separate categories/current-versus-history counts. Native child-clos
 Feature: <feature>
 Tracker: local markdown / GitHub / GitLab
 Stage: <阶段>
-Spec: <当前 spec 文件/issue 版本引用或 unknown>
+Spec: <生效版本与依据，首次待审时为 none，无法核实为 unknown>
+Spec review: <待审版本及链接、待回答事项，或已确认修订及答复来源>
 Plans: <每个现行 Plan 引用、Scope、适用 Spec 版本及批准状态；旧单 Plan 亦可>
 Engineering: <逐 Plan 的 direct Status／实际 Todo 进度、证据与未完成检查；直接执行不要求建票>
 Acceptance: <逐 Plan 范围及 Spec 全局项的真实入口／状态，不能由数量推断>
@@ -119,7 +122,7 @@ Blocked:
 - 21 外部依赖：算法侧 golden 样张（无法验证）
 
 Contracts:
-- <ticket-contract-file>
+- <实际 Plan 或 Todo 的契约链接>
 
 Next:
 - <按 Plan 列出已批准、依赖已解除的 direct Plan 或 ready Todos；已有实现证据时只续未完成检查>

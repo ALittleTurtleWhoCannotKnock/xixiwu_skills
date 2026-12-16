@@ -1,6 +1,6 @@
 ---
 name: flow-plan
-description: "Design one or more independently implementable Plans from a confirmed Spec, honoring user count/grouping. Explain mechanisms, grounded change anchors and completion checks, obtain applicable approval, and hand off to Do with separate Todos only when needed."
+description: "Use when a confirmed Spec needs an implementation design, independent scope decisions, technical review or a handoff to development."
 ---
 
 # Flow Plan
@@ -24,17 +24,17 @@ Follow the target project’s interaction and artifact languages from [language 
 
 ### Step 0: Locate the tracker and existing references
 
+Verify the [confirmed Spec revision](../_agents/workflow-contract.md#spec-review) and user reply for the selected scope. If a change awaits review, stop planning that scope and name the missing decision. A draft or approved older Plan cannot authorize the change.
+
 Read the tracker and [shared contract](../_agents/workflow-contract.md#tracker-产物与-plan-引用). Locate the Spec's `Plans:`/legacy `Plan:` references; inspect each Scope, approval, Execution choice, engineering evidence, existing Todos and claims. Reuse matching artifacts on retries/amendment. Do not overlap in-flight work or silently repartition its ownership. Missing tracker declaration requires initialization, not a new store.
 
 ### Step 1: Reuse or gather code context
 
-Reuse the `/flow-spec` context brief: usually `.scratch/<feature-slug>/context.md` locally, or linked material remotely. If it is missing and more code detail is needed, use `scout` according to execution-mode. A temporary brief is not a second authoritative copy of a remote plan.
+Start with the /flow-spec brief (`.scratch/<feature-slug>/context.md` or linked material). Check its revision, working-tree scope and known omissions against current code. Refresh only stale or missing evidence with scout under execution-mode. A temporary brief never replaces a remote Plan.
 
 ### Step 2: Choose independent Plan scopes, then draft each blueprint
 
-Apply the [Spec-to-Plans rules](../_agents/workflow-contract.md#Spec与多个Plan). Without an explicit count, the AI chooses one or several Plans from actual functional boundaries and coupling, and briefly explains the count. An explicit user count/grouping wins, including for a small requirement; make that many real Plans. Do not substitute one Plan's P1..Pn for peer Plan artifacts. If independent, nonempty and complete scopes cannot satisfy the request, show the concrete conflict and ask before changing the count or inventing work.
-
-Check that the scopes collectively cover the confirmed requirement without duplicate ownership, each can be implemented/tested from the agreed baseline without another new Plan's output, and shared mutable anchors/contracts will not invalidate a peer. Splitting frontend/backend/testing phases does not establish independence. Settle conflicts before describing the Plans as independent; semantic independence also does not remove host directory locks.
+Apply the [Spec-to-Plans rules](../_agents/workflow-contract.md#Spec与多个Plan). Explain the count and scope split against the verified baseline. Honor explicit count/grouping, check shared mutable anchors, and surface real conflicts. Allocate every in-scope scenario once, leaving whole-feature checks with the Spec.
 
 For each scope, design an implementation a developer can start without inventing product policy or choosing the architecture. Ground the baseline, reuse and attachment points in actual code/tests. Explain the causal path from input through responsibilities, state/data changes and output, with the mechanisms that make the owned Spec rules hold. A list of components or “add API, update UI, test” is not an implementation design.
 
@@ -42,14 +42,7 @@ Expand relevant topics: module/data ownership, contract shapes and errors, valid
 
 Choose the [execution owner](../_agents/workflow-contract.md#Plan直做与可选Todo) from actual needs. An approved, settled Plan normally goes directly to Do. Separate Todos support independent assignment/tracking, dependencies, host requirements or the user's request. Existing applicable Todos remain authoritative. Do not repeat task decomposition inside the design or embed full task bodies, per-task cases, status tables and logs in the Plan.
 
-Save one body per Plan scope. Use this template for each, not a single document containing all peer Plans:
-
-- **Lead with the approach, then explain why.** Briefly state how to implement, what to reuse, and where the main changes go. Link product background to the Spec rather than repeating the requirements.
-- **Use concrete actions and outcomes.** For example, “保留现有 CSV 调用，增加 JSON 输出”. Avoid vague statements whose scope cannot be assessed.
-- **State each fact once.** Connect technical choices to the implementation narrative; use a decision table only when it clarifies real tradeoffs. Centralize locations in change anchors and link existing contracts/ADRs instead of copying them.
-- **Expand only where useful.** Compare real alternatives with actual tradeoffs. Do not invent options to fill the table or repeat reuse points, extra files, or risks that add no information.
-
-Bracketed text below is authoring guidance; remove it from the final body.
+Write one body per scope. Lead with the chosen approach and why it works. Keep each fact once, use actual scenario references and omit irrelevant sections. For a direct Plan example see [notification review](../_agents/examples/notifications.zh-CN.md). Remove the bracketed guidance.
 
 ```markdown
 # <Feature> 实施蓝图
@@ -63,30 +56,40 @@ Acceptance: pending
 
 ## 方案概述
 
-[Describe the verified current behavior, the chosen change and the end-to-end implementation path. Explain how responsibilities connect and why this approach satisfies the owned Spec criteria. Reference product background rather than repeating it.]
+[State the change, what to reuse, and how it produces the required result. Link to the Spec for product context.]
+
+## 现有实现
+
+[Identify the verified code/test baseline, current behavior, reuse points, constraints and any unverified assumptions. Fold into the summary for simple work.]
 
 ## 技术设计
 
-[Explain the relevant interfaces/data, state transitions, responsibility boundaries and key mechanisms. Include precise conditions, ordering and failure outcomes where correctness depends on them. Label code-backed facts, chosen changes and unverified assumptions. Explain significant choices and actual alternatives in prose or a compact decision table.]
+[Trace inputs through module responsibilities and state changes to outputs. Include relevant contract/data shapes, consistency, failure, recovery and compatibility rules. Explain significant tradeoffs. A module diagram belongs here only if it clarifies a complex design.]
 
 ### 改动锚点
 
-- [Existing attachment point `path#method` → target `path#method`: responsibility/behavior change and the execution phase that creates the target. For new modules use a real directory/module attachment point.]
+| 场景 | 现有位置与职责 | 目标行为与创建阶段 |
+| --- | --- | --- |
+| [Spec ID or heading] | [verified path#symbol or directory] | [mechanism, target and when it must exist] |
 
-[Keep existing P<N> design groups when referenced; add such grouping only when it makes a complex design easier to navigate. Do not create packages merely to map one-to-one to Todos.]
+[Retain referenced P<N> groups. Introduce groups only for useful design navigation.]
 
-## 实施与验证
+## 实施顺序与验证
 
-[Give the important implementation order and dependency basis, not a second set of task recipes. Connect each owned requirement/acceptance group to its design mechanism and applicable engineering checks. Name existing seams/tests/fixtures/commands, missing behavior coverage, compatibility/integration/browser checks and required deliverables as relevant. Describe specific risk → impact → verification, including actual unresolved preconditions.]
+[Identify the first action, inputs, permitted boundary and real prerequisites. Explain risks, their impact and the affected checks. Use the project's actual commands, existing tests and fixtures. Group checks with common coverage.]
 
-[Direct execution: include enough bounded scope, inputs and completion conditions to hand off to Do. Keep only a short current engineering record and evidence links; long test logs stay in existing test/host artifacts. Initialize Status under the shared rules after approval.]
-
-[Todo execution: keep only real task links and one-line scopes once created. Tasks own detailed cases, claims, statuses and evidence; refer to this design. No empty placeholder Todos.]
+| 场景 | 验证入口与动作 | 可观察的通过条件 |
+| --- | --- | --- |
+| [same reference] | [command or path, environment and input] | [expected output or retained state, including failure behavior] |
 
 ## 功能验收
 
-- [User-confirmed functional acceptance items from the Spec, linked to packages or tickets; track outstanding human experience/device acceptance here.]
-- 验收记录：[Actual user confirmation or feedback. If not yet accepted, state that clearly; approach approval is not functional acceptance.]
+- [Link owned Spec scenarios and provide short user steps and expected results. Identify outstanding device or experience checks.]
+- [Actual user confirmation or feedback. If not yet accepted, say so.]
+
+## 执行记录
+
+[After approval use a compact direct record with Status, actual blockers, latest evidence and remaining checks, or a light list of actual Todo links and their one-line scopes. Omit empty placeholders.]
 ```
 
 **Content boundaries:**
@@ -98,12 +101,21 @@ Acceptance: pending
 
 Optional Todos identify the actual Plan; append an existing P<N> only when useful. `Plan: plans/import.md`, `plans/import.md#P1` and legacy `plan.md#P1` are valid. A peer Plan's P1 is different. Direct execution takes the Plan reference itself, without manufacturing a Todo or self-reference.
 
-### Step 3: Cover risks and validation
+<a name="readiness"></a>
+### Step 3: Check readiness for development
 
-- Walk the design against every owned Spec scenario/criterion: input → mechanism/responsibility → state/output → check. The causal explanation, anchors and validation must agree. Do not approve a list of components, vague “handle errors” statements or “tests pass” as the whole completion criterion.
-- Verify actual reuse/attachment points and distinguish future targets from missing existing code. Make relevant contracts, failure/concurrency assumptions, prerequisites and required integration/delivery checks explicit. Keep unknown material decisions visible and block dependent execution until settled. Expand only actual complexity; do not require irrelevant design topics or code-level recipes.
-- State calling preconditions and error/ownership semantics where the mechanism depends on them. A newly introduced observable failure or changed commit/rollback responsibility is not silently an implementation detail. Compare it with the confirmed contract and ask about any material gap before approval; successful local probes under selected conditions do not establish every public guarantee.
-- Keep validation compact: trace criterion groups to mechanisms, test boundaries and required checks. Detailed datasets, fixture code, timing recipes and per-case execution logs belong in existing tests/host artifacts or a bounded Do handoff, not a second Todo catalog inside the Plan. Link product acceptance criteria rather than restating the whole Spec.
+Assess whether a developer with no discussion history could implement this design. Check these questions against the actual sources. Record only the decisions, evidence and gaps that matter in the Plan.
+
+| Question | Evidence to inspect |
+|---|---|
+| Is the scope settled? | Confirmed revision and complete, non-overlapping scenario coverage |
+| Is the baseline real? | Existing symbols, test locations, reuse points and creation phases for future targets |
+| Will the mechanism work? | Inputs, responsibilities, data changes and outputs under real calling conditions |
+| Can work begin? | First action, boundaries, owner, dependencies and explicit blockers |
+| What can fail? | Important failure outcomes, retries or recovery where relevant, and risk-specific checks |
+| How will we know? | Each owned scenario → mechanism → runnable check with expected result, including required integration and deliverables |
+
+Resolve material unknowns before approval. Return new observable errors or changed transaction/rollback guarantees to the product owner when the confirmed contract does not cover them. A local probe alone cannot establish a public guarantee. Record external prerequisites as blockers and verify them before dispatch. Do not add a document or approval round for this check.
 
 ### Step 4: Save a reviewable draft
 
@@ -154,4 +166,4 @@ Focus the review summary on what affects approval, referencing the relevant entr
 - **Input:** Product Spec, optionally the `/flow-spec` code-context brief.
 - **Output:** One or more independently scoped Plan files/issues with distinct identity, approval/acceptance and change anchors, plus the Spec's full Plan list.
 - **/flow-amend:** Update affected Plan bodies/anchors and provenance in place. Preserve unaffected scopes under the shared version-applicability rules; do not treat every Spec version bump as a new Plan set.
-- **Correct the Spec:** If implementation shows that a product decision is technically infeasible, do not improvise around it. Follow the understanding-correction path in `/flow-do` Step 3.5, revising the Spec so product intent and technical reality agree.
+- **Implementation conflicts** follow `/flow-do` Step 3.5. Return changed product decisions to the designated reviewer and obtain confirmation of the revised Spec before dependent work resumes.

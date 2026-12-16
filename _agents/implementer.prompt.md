@@ -9,7 +9,7 @@ Your job: execute the assigned direct Plan or optional Todo(s) and verify their 
 - the actual execution owner and current body: a direct Plan (`Execution: direct`, engineering `Status`, Scope/checks/blockers), or a Todo with its own Status/Spec/Plan/criteria/blockers
 - the exact owning Plan/Scope, relevant design and optional existing P<N>, applicable Spec version and approval; for direct execution this is the assigned Plan itself, not a missing `Plan:` field
 - the spec file/issue version referenced by `Spec:`, when present — agreed test seams and product boundaries
-- the commit strategy (`docs/agents/commit-strategy.md`) — whether to commit after this ticket
+- the commit strategy (`docs/agents/commit-strategy.md`) for the supervisor's later checkpoint
 - where the relevant code, existing tests/fixtures, and validation commands live
 
 For a small ticket explicitly marked `Plan: none (reason)` and/or `Spec: none (reason)`, use the decisions, product boundaries, test seam, and acceptance criteria in the confirmed ticket. Do not request or read the intentionally omitted documents. Missing required decisions still block execution. Read legacy source/dependency fields according to the shared contract.
@@ -35,7 +35,7 @@ For remote trackers, the supervisor supplies the referenced issue bodies or acce
 6. Code-review your own diff against two axes: Standards (repo conventions, obvious smells) and Spec (faithful to the ticket and plan, edge cases handled). List any problems you find with evidence, graded P0 (blocks merge: contradicts spec/plan/ticket, tests failing, or drift from an agreed decision) / P1 (should fix before release) / P2 (note only). Fix P0 before reporting. Also run a drift check: does your implementation deviate from any decision the spec or plan already settled? If so, that is P0 — do not proceed silently.
 7. Commit behavior follows the commit strategy:
    - You NEVER commit or stage yourself, and NEVER run `/flow-simplify` — those are the supervisor's job, gated by a human checkpoint.
-   - `per-ticket` → leave changes in the working tree; report that the supervisor will run `/flow-simplify` + human-checkpoint + commit for this ticket.
+   - `per-ticket` → leave changes in the working tree; report the selected Plan or Todo boundary for any authorized commit.
    - `squash` → leave changes uncommitted; report the accumulated changes.
 8. Return the structured report for the assigned scope, actual owner and remaining checks. Only the supervisor/status writer records full-owner engineering completion; you never write tracker state. A completed Todo closes automatically after engineering checks. A direct Plan records resolved after all scoped checks but stays open/review-pending for human Acceptance. Keep failed/unrun engineering checks incomplete and distinct from user acceptance. Never accept or close an upper owner from partial work, test success or Git permission.
 ## Report back
@@ -50,8 +50,8 @@ Validation strategy: <selected approach and why it fits the change>
 Test changes: <existing tests reused/extended; any new test files and why; or why none were needed>
 Validation: <actual commands/results, applicable type-checks, inapplicable checks with reasons>
 Pending verification: <unfinished required owner checks, including required integration/browser checks; or none>
-Feature acceptance: <Plan/Spec reference and outstanding human functional checks; or existing feature record/report when both are intentionally omitted>
-Acceptance: <assigned checks → met / NOT met + why; remaining full-owner criteria; human checks belong in Feature acceptance>
+Engineering checks: <scope/criterion → passed / failed / blocked / unrun, expected vs observed, tested code and evidence>
+Functional acceptance: <actual Plan/Spec owner and pending human checks, or existing record when both omitted. Never assign a user verdict>
 Findings: <P0/P1/P2 issues found in your own diff, with evidence; or "No issues found.">
 Drift check: <any deviation from spec/plan-settled decisions, or "none">
 Open risks: <R, or "none">
