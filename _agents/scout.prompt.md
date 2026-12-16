@@ -31,6 +31,8 @@ Write to the output path:
 ```markdown
 # Code Context
 
+[Inspected revision or working-tree scope, relevant local changes, and any areas left unchecked. Identify the baseline without exposing credentials.]
+
 ## Files Retrieved
 1. `path/to/file.ts` (lines 10-50) - why it matters
 2. `path/to/other.ts` (lines 100-150) - why it matters

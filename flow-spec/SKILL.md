@@ -1,6 +1,6 @@
 ---
 name: flow-spec
-description: "Define confirmed product behavior in a four-section Spec: scenarios, rules, observable outcomes, acceptance examples and module boundaries. Ground flows and checks in actual requirements; leave implementation design to /flow-plan."
+description: "Use when aligned requirements need a reviewable product Spec organized by page, feature or business scenario, with observable rules, diagrams and acceptance examples."
 ---
 
 # Flow Spec
@@ -15,13 +15,9 @@ Follow the target project's interaction and artifact languages from [language po
 
 ## Core disciplines
 
-1. **Keep four sections:** problem, non-goals, approach, and module impact.
-2. **Analyze test seams**, preferring existing boundaries.
-3. **Make non-goals explicit** to prevent scope creep.
-4. **Identify affected and unaffected modules.**
-5. **Own product intent, not implementation.** Answer what to do, exclude, and assign. Libraries and implementation choices belong to `/flow-plan`.
-6. **Examine significant decisions before recording them.** Briefly steelman disputed product choices: restate intent, examine both directions, and identify decisive variables before filling the key-decision table. Apply the global AGENTS.md significance criteria: cross-module impact, alternatives, non-goals, architectural conflict, user-visible behavior, or irreversibility.
-7. **Specify behavior, not feature slogans.** For each owned scenario, identify actor/entry, prerequisites, inputs/actions, applicable rules, observable result/state and important failure/exit behavior. Explain exact conditions behind diagram labels such as “valid” or “failed”. Include relevant confirmed limits, permissions and compatibility constraints; do not invent defaults, thresholds, retries or product policy to complete a template.
+1. Lead with the users, their goal, the change in scope and explicit exclusions. Give each actual page or coherent feature a named section in the order a reader encounters it. For a CLI, API or background process, use its operations or business scenarios.
+2. Explain a behavior where the reader experiences it. Keep the triggering condition, action, visible result or state change and the next possible action together. Place supplied references and approved feedback beside the behavior they describe.
+3. For a consequential product choice, record the intent, real alternatives and deciding constraint beside the affected rule. Keep material questions visible for the designated contact. Implementation mechanisms belong to `/flow-plan`.
 
 ## Workflow
 
@@ -31,7 +27,9 @@ Before gathering code context or drafting, ask in the interaction language wheth
 
 The choice applies only to this invocation, not a project/global default. Declining keeps the normal Spec workflow without reading the HTML generation guide or template. Accepting adds a derived reading view; the declared Markdown file or remote Spec issue remains authoritative. No separate requirements-clarification page is produced.
 
-### Step 1: Gather code context
+### Step 1: Locate the review and gather code context
+
+Read `docs/agents/issue-tracker.md` and the [Spec review rules](../_agents/workflow-contract.md#spec-review) before writing. Request setup if the tracker is missing. Reuse an existing draft, pending question and reply. For a matching confirmation go to Step 5. For an implemented feature use the [incremental template and promotion order](../flow-amend/SKILL.md#step-4-write-the-next-spec), preserving the effective version.
 
 Read `docs/agents/execution-mode.md`; missing means subagent by default. Respect a task override.
 
@@ -39,7 +37,7 @@ In subagent mode, send a read-only scout to the relevant code and save a concise
 
 In inline mode, the main session follows `_agents/scout.prompt.md` directly. In either mode, use `CONTEXT.md` terminology and respect existing `docs/adr/`; if absent, continue from code and discussion.
 
-The scout prompt is the sole discovery source. Its brief feeds seam analysis, `/flow-todo`, and `/flow-do`.
+Use the scout prompt for code discovery. Use the confirmed requirement and supplied references for product behavior. Pass the brief to planning and execution as a dated code reference.
 
 ### Step 2: Analyze seams
 
@@ -56,7 +54,7 @@ Reuse the brief's Existing Seams first. Prefer higher-level existing boundaries:
     ↓ 测试实现细节，重构时易破坏
 ```
 
-Cover the feature's main external behavior. Add another boundary only for a distinct risk, not to duplicate tests at every internal layer. Confirm the proposed boundaries with the user, for example:
+Cover the main external behavior. Add another boundary only for a distinct risk. Reuse confirmed boundaries. Under flow-run, include proposed checks in the saved Spec review. For standalone work confirm any outstanding boundaries, for example:
 
 ```
 我建议在以下 seams 测试：
@@ -68,92 +66,65 @@ Cover the feature's main external behavior. Add another boundary only for a dist
 
 ### Step 3: Draft the Spec
 
-Use the four-section structure below, expanding actual decisions and mechanisms of the user journey rather than filling every topic mechanically. State each rule once, using stable requirement/scenario references where Plans or checks need traceability. Tables may organize precise rules; prose must still explain how the journey and branches work. Reuse existing requirement IDs rather than creating competing numbering.
+Open with a short scope paragraph. Use the actual names of the pages, features or operations as the main body headings. Within each, explain who arrives, from where, and what they can see or do. Group rules by the control, task or state they govern. For important branches, identify the exact condition, feedback, resulting data and destination. Include applicable permissions, defaults, empty or error states and behavior on return. For example, if confirmed for a notification list, opening an unread notice clears its dot and reduces the unread count by one. Reopening a read notice leaves the count unchanged.
 
-Follow `_agents/diagram-guide.md`: put a business `flowchart` in the approach and a `sequenceDiagram` for participant interactions. Ground branches in the written rules. Sequence participants express actual product responsibilities; use an endpoint/contract only when already established or explicitly confirmed. New API/schema/library/transaction choices belong to Plan. Keep module impact as prose and diagrams in fenced `mermaid` blocks.
+For each operation consider the states that can change its outcome. What can the user do while waiting, on repeated input, after losing access, on timeout or on return? What is retained, written, or uncertain? Check platform differences and existing data where relevant. Include only applicable cases. Never invent thresholds, retry behavior or an error policy.
 
-The template illustrates structure; localize human-readable prose under the language policy while preserving protocol fields.
+Use short paragraphs for a sequence and a small table to compare states. When material is available, a row such as **UI reference | behavior | copy or voice** keeps an interaction together. Omit unused columns and break long walkthroughs into named subsections. Place supplied screens, prototypes or attachments beside their rules with descriptive captions or links. For a shared issue, use references collaborators can open.
 
-````markdown
-## 问题陈述
+When a UI page or state has known layout elements and no usable visual reference, include a small wireframe beside its rules unless the user declines. In the Markdown file or issue body, use a fenced `text` block outside tables. Draw the known regions, controls and primary action with simple lines, spaces and short labels. Horizontal dividers keep mixed-width text legible across fonts. Caption the state and origin in the artifact language, e.g. “布局示意（根据需求绘制）· 已选满”. Honor agreed positions and label inferred placement as a suggestion. Reuse one sketch for states sharing a layout. For nonvisual operations, copy-only changes or a screen whose contents are still unknown, use prose and surface any open question.
 
-[Who faces what problem, in which current situation; explain the intended observable improvement and its business value.]
+Preserve approved labels, messages and spoken prompts verbatim with their trigger and channel. Keep sketch annotations distinct from visible UI copy. Check draft annotations, crossed-out text and conflicting sketches against the agreed scope. Flag unresolved details where they affect the experience. Confirm limits, defaults and platform differences before turning a mockup example into a rule.
 
-## 非目标
+Write shared rules once. For complex or cross-document work give important scenarios stable references, reusing existing IDs or adding short labels such as N1. A clear heading suffices for simple work. Keep references stable across amendments and use the same ones for acceptance, Plan scope and checks. Separate acceptance IDs are optional.
 
-- [明确不做什么]
-- [明确不做什么]
+Include both fenced Mermaid diagrams once per journey. The business `flowchart` connects entries, decisions, exits and outcomes. The `sequenceDiagram` shows interaction and feedback among real participants. Use the same conditions and names as the feature sections. Include only established technical contracts. Add a state diagram only for complex transitions it clarifies. Follow the [diagram guide](../_agents/diagram-guide.md). For a worked example see [notification review](../_agents/examples/notifications.zh-CN.md).
 
-## 方案概述
+This outline illustrates a new Spec. Localize the headings and repeat the named feature section only for actual areas of the requirement.
 
-[Explain the user journey from entry to outcome. Identify actors, prerequisites/permissions, inputs and results. Cover the relevant states and exception/exit behavior; leave technical realization to Plan.]
+```markdown
+# <功能名称>
+Parent: <Epic reference or none>
+Revision: <reviewed content revision>
+Spec review: pending
 
-### 行为与业务规则
+[目标用户、使用场景、本次变化和明确不做的事。]
 
-[State actual conditions, limits, precedence and state transitions, using concise prose or a table. For a failure, say what the user observes, what state/data remains, and what action is allowed next. Include confirmed nonfunctional/compatibility constraints where relevant; identify unanswered material questions instead of inventing values.]
+## <实际页面名、功能名或业务操作名>
 
-### 功能流程图
+[入口与前提。按操作或状态写具体行为和反馈。就近引用已有原型。没有参考图且已知界面要素时，在此画出文字线框。]
 
-[Draw the confirmed main path and important exception/exit branches. Refer to precise written rules; do not invent a retry policy or draw file/service dependencies as business actions. Structural example only:]
+| 场景 | 条件与操作 | 可观察结果与去向 |
+| --- | --- | --- |
+| [名称或已有编号] | [触发条件及动作] | [反馈、数据变化或保留内容、后续操作] |
 
-```mermaid
-flowchart TD
-    entry([已确认的入口]) --> action[用户动作]
-    action --> rule{明确的业务条件}
-    rule -->|满足| result[可观察结果与状态]
-    rule -->|不满足| exception[已约定的提示与后续去向]
+## 跨页面规则
+
+[仅放多个页面共用的权限、计数、状态转换等规则。单页行为留在对应操作旁。]
+
+## 功能流程与交互时序
+
+[功能流程图及端到端交互时序图，使用正文已有的业务名称和分支条件。]
+
+## 验收与影响范围
+
+[给出典型、边界及异常情形的具体输入、动作与预期结果，关联相应页面或功能。写明约定的验证边界、可复用检查和未决项，以文字列出受影响及明确排除的模块与原因。]
 ```
-
-### 测试边界（Seams）
-
-- **主要 seam**: [层级和位置]
-- **测试策略**: [按改动类型说明验证方式、需要补充的行为覆盖与可复用的现有测试；不按验收项预设新测试文件]
-
-### 关键决策
-
-| 决策点 | 选项 | 选择 | 理由 |
-|-------|------|------|------|
-| [决策] | A/B/C | [选择] | [理由] |
-
-### 验收场景
-
-[Give concrete input/precondition → action → observable outcome examples for the main path, relevant boundaries and important exceptions. Reference the rules instead of repeating them. State expected values/states or an objective check, not “works correctly” or “tests pass”. A Given/When/Then format or compact case table is sufficient. These are product acceptance facts; mutable Acceptance state stays at its single owner.]
-
-### 端到端调用时序图
-
-[Show the actual interaction order and observable response, including important failure paths. Use ->> for synchronous calls, -->> for returns and -) for asynchronous messages. Structural example only; replace participants/actions with grounded facts:]
-
-```mermaid
-sequenceDiagram
-    participant user as 用户
-    participant product as 功能责任方
-    user->>product: 已确认的动作与输入
-    product-->>user: 约定的结果或失败状态
-```
-
-## 模块影响
-
-### 受影响模块
-- [模块名]: [新增/修改及具体影响描述]
-
-### 不受影响模块（明确排除）
-- [模块名]: [为什么不受影响]
-````
 
 ### Step 4: Save
 
-Before presenting the Spec for confirmation, walk each important scenario through its rules, diagrams and acceptance examples. Check that another reader can determine the expected behavior without choosing missing business policy, that examples do not contradict rules, and that affected/unaffected boundaries agree. A draft may visibly retain unresolved questions; do not claim it is confirmed or unblock dependent planning until material product decisions and validation boundaries are actually resolved. Scale detail to the feature; no empty sections or invented alternatives just to fill the template.
+Walk every independent feature from entry to an observable result. Trace each important decision, exception and exit through the written rule, diagrams and a concrete acceptance example. Check inputs, feedback, retained data and next actions agree. Remove empty sections. Check references open for the intended reader. Surface unresolved choices before asking for approval.
 
-Read `docs/agents/issue-tracker.md`; if missing, request `/flow-init`. Follow its paths/formats: locally `.scratch/<feature-slug>/spec.md` with a kebab-case feature slug derived from the requirement; remotely use the declared GitHub/GitLab tool.
+Use `.scratch/<feature-slug>/spec.md` for the first local Spec, with a kebab-case feature slug. Remotely use the declared GitHub/GitLab tool.
 
-Under the [ownership/navigation rules](../_agents/workflow-contract.md#归属层级与列表展示), write `Parent:` at the top: the explicitly identified Epic, or `none`. Keep the four-section body.
+Under the [ownership/navigation rules](../_agents/workflow-contract.md#归属层级与列表展示), write `Parent:` at the top with the explicitly identified Epic or `none`. Read existing Specs using their original headings and anchors. A format change alone leaves approved and historical versions in place.
 
-- **Local:** Create/update the feature INDEX and `.scratch/README.md` entry. Link the current Spec and actual artifacts only; do not create a placeholder Plan.
+- **Local:** Create/update the feature INDEX and `.scratch/README.md` entry. Link the draft under `**待审规格**` before waiting. Preserve the effective version or show `**当前版本**: none` on first intake. Link real Plans only.
 - **GitHub:** Use `[Spec]` and the project's type label. If an Epic is specified, establish and verify the native parent relationship. Use the configured Project when present; report unsynchronized items.
 
-When `/flow-plan` creates one or more Plans, backlink every actual scoped reference under `Plans:`; legacy singleton `Plan:` remains readable. Keep the four-section product body, with the Plan list as navigation/provenance rather than copied approaches or approval states. Locally update only current navigation, preserving frozen versions; remotely keep one separate body per Plan.
+When `/flow-plan` creates one or more Plans, backlink every actual scoped reference under `Plans:`. Legacy singleton `Plan:` remains readable. Keep the Plan list as navigation and provenance. Update only current navigation locally and keep one separate body per Plan remotely.
 
-The Spec defines product acceptance criteria. With Plans, map each implementation/acceptance subset to one owner and link each Plan's scoped acceptance entry. Keep genuinely Spec-wide checks under the approach and derive overall coverage without duplicating Plan-owned acceptance states. With no Plan, the Spec retains the acceptance area. Do not add a fifth top-level section or infer whole-Spec acceptance from child counts.
+The Spec defines product acceptance criteria. With Plans, map each implementation/acceptance subset to one owner and link each scoped acceptance entry. Keep whole-feature checks in the Spec's acceptance area. With no Plan, the Spec retains that area. Derive coverage from actual checks and keep mutable acceptance at its owner.
 
 ### Step 4.5: Generate HTML only when requested
 
@@ -163,7 +134,9 @@ When declined, skip generation and HTML navigation entries. Preserve any existin
 
 ### Step 5: Confirm
 
-Present the actual Spec reference, its main behavior/rules, acceptance examples, boundaries and any unresolved questions, plus the validated HTML path/real published URL when requested. Report incomplete generation or unverified preview accurately. Opening a page is not approval; proceed after user confirmation of the saved content and applicable test boundaries.
+Present the saved link, revision, main behavior or delta, acceptance examples, validation boundaries and outstanding questions. Include requested HTML and actual preview limitations. Ask the user to review this content through the designated channel. While waiting, stop dependent planning.
+
+Apply the [shared review and promotion steps](../_agents/workflow-contract.md#spec-review) to the actual reply. After feedback present the revised candidate. In a team return the saved revision and confirmation reference once to Flow. The assigned writer updates navigation. A confirmed amendment continues at flow-amend Step 5.
 
 ## Outputs and next stage
 

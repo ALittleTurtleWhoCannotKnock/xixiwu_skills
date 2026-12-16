@@ -79,9 +79,34 @@ p.write_text(json.dumps(s));print(json.dumps(out))
         shutil.copytree(ROOT, source, ignore=shutil.ignore_patterns(".git", "dist", "__pycache__"))
         return source
 
-    def build_bundle(self, source, output):
+    def build_bundle(self, source, output, *args):
         return subprocess.run(["python3", "-B", str(source / "adapters/package_bundle.py"),
-                               "--output", str(output)], capture_output=True, text=True)
+                               "--output", str(output), *args], capture_output=True, text=True)
+
+    def test_check_bundle_detects_stale_or_modified_archives_without_writing(self):
+        source = self.bundle_source()
+        output = self.root / "dev-flow.skill"
+        self.assertNotEqual(self.build_bundle(source, output, "--check").returncode, 0)
+        self.assertFalse(output.exists())
+        self.assertEqual(self.build_bundle(source, output).returncode, 0)
+        check = self.build_bundle(source, output, "--check")
+        self.assertEqual(check.returncode, 0, check.stderr)
+        with zipfile.ZipFile(output) as archive:
+            revision = json.loads(archive.read("bundle-manifest.json"))["revision"]
+        self.assertRegex(revision, r"^[0-9a-f]{64}$")
+        self.assertIn(revision, check.stdout)
+        original = output.read_bytes()
+        (source / "roles/flow.md").write_text("Changed role")
+        self.assertNotEqual(self.build_bundle(source, output, "--check").returncode, 0)
+        self.assertEqual(output.read_bytes(), original)
+        self.assertEqual(self.build_bundle(source, output).returncode, 0)
+        with zipfile.ZipFile(output) as archive:
+            self.assertNotEqual(json.loads(archive.read("bundle-manifest.json"))["revision"], revision)
+        with zipfile.ZipFile(output, "a") as archive:
+            archive.writestr("extra.md", b"unlisted")
+        altered = output.read_bytes()
+        self.assertNotEqual(self.build_bundle(source, output, "--check").returncode, 0)
+        self.assertEqual(output.read_bytes(), altered)
 
     def test_single_bundle_is_complete_deterministic_and_preserves_sources(self):
         output = self.root / "dev-flow.skill"

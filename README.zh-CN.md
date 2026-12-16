@@ -6,7 +6,9 @@
 
 [使用手册](./TUTORIAL.zh-CN.md) · [项目架构](./architecture.zh-CN.md) · [贡献指南](./CONTRIBUTING.zh-CN.md)
 
-默认按 **Spec → 多个独立、可直接开发的 Plan → Do** 推进。AI 根据功能边界与耦合判断 Plan 数量，用户指定数量或分组优先。各 Plan 独立实现／验证；仅为独立分工／跟踪、依赖、宿主要求或用户要求创建 Todo，沿用既有任务／领取。相关工作可复用上下文和检查，每个工程 owner 仍分别核验。
+默认按 **确认 Spec → 一个或多个独立 Plan → Do** 推进。AI 根据功能边界与耦合判断 Plan 数量，用户指定数量或分组优先。各 Plan 独立实现／验证；仅为独立分工／跟踪、依赖、宿主要求或用户要求创建 Todo，沿用既有任务／领取。相关工作可复用上下文和检查，每个工程 owner 仍分别核验。
+
+[通知中心写作示例](./_agents/examples/notifications.zh-CN.md)展示了怎样从页面原型和验收场景写到技术机制、测试和交付。字段与状态见[共享约定](./_agents/workflow-contract.md#spec-review)。
 
 > **全局纪律：绝不主动提交或推送代码。** 未经用户明确指示（"提交"/"推送"），任何阶段、任何 agent（主会话或子 agent）都把改动留在工作区。提交永远经过用户确认（人工 checkpoint）。
 
@@ -39,7 +41,14 @@ Multica 的工作区技能与运行时本地技能是两套安装位置。在已
 
 默认从当前 CLI 工作区读取；目标在另一个工作区时，显式加 `--workspace-id <workspace-id>`。读取后核对智能体所属工作区并将后续调用绑定到它，不修改默认工作区。需要覆盖自己以前导入的同名包时，显式加 `--on-conflict overwrite`；默认冲突即停止。只想导入技能可省略 `--agent-id` 和 `--role`，但这不会配置角色。
 
-统一包由原有 `flow-*`、共享规则、资源和角色文档确定性生成，不修改维护源码；内部入口重命名为普通文档，以适应会丢弃嵌套 `SKILL.md` 的宿主。只需一个 `dev-flow` 工作区 Skill，阶段内容仍按需读取。可用 `python3 -B adapters/package_bundle.py --output dist/dev-flow.skill` 生成归档，再在 Multica 的“从本地导入”中选择它。
+统一包由原有 `flow-*`、共享规则、资源和角色文档确定性生成，不修改维护源码；内部入口重命名为普通文档，以适应会丢弃嵌套 `SKILL.md` 的宿主。只需一个 `dev-flow` 工作区 Skill，阶段内容仍按需读取。手动导入前，在仓库根目录生成并核对归档。
+
+```bash
+python3 -B adapters/package_bundle.py
+python3 -B adapters/package_bundle.py --check
+```
+
+`--check` 只读比对 `dist/dev-flow.skill` 的完整资源列表和内容，成功时输出 `bundle-manifest.json` 的 `revision`。资源变化会产生新的内容版本。自定义路径时两条命令都加相同的 `--output`。核对通过后再选择该文件导入。安装器每次从当前源码临时构建。
 
 角色可选 `flow`、`requirements`、`planning`、`development`、`verification`，对应[流程](./roles/flow.md)、[规格编写](./roles/requirements.md)、[方案](./roles/planning.md)、[开发](./roles/development.md)、[测试](./roles/verification.md)。这些持久角色指令使用中文，阶段 Skill 的内部文档和项目业务产物语言设置保持独立。流程角色与用户澄清需求、派发工作并核对结果。安装器保留角色标记外的已有指令，修改前备份，只更新角色指令并追加技能绑定，不改模型、运行时、Access、环境变量或工具权限。重复安装会更新同一个角色区块；如既有自定义指令与新角色冲突，需自行整理这些自定义要求。
 
@@ -103,7 +112,7 @@ Codex 和 Claude Code 的本地技能目录支持软链接，见 [OpenAI 官方�
 
 ## 主流程
 
-可通过 [`/flow-run`](./flow-run/SKILL.md) 交给 Bot／主 agent 总编排：从需求准备 Spec，与你确认后，自动规划 Plan、拆分 Todo、实现并执行适用的本地浏览器验测。它复用下列技能，保留单独调用时的交互；技术方案和拆分按任务授权自动决策，人工功能验收及 Git／部署仍分别处理。重启后读取实际产物与小型续跑记录恢复，Bot 的唤醒与会话保存由宿主负责。接入说明见[Bot 配置](./flow-run/references/bot-setup.md)。
+可通过 [`/flow-run`](./flow-run/SKILL.md) 交给 Bot／主 agent 总编排：从需求准备 Spec，与你确认后，自动规划 Plan、按需拆分 Todo、实现并执行适用的本地浏览器验测。它复用下列技能，保留单独调用时的交互；技术方案和拆分按任务授权自动决策，人工功能验收及 Git／部署仍分别处理。重启后读取实际产物与小型续跑记录恢复，Bot 的唤醒与会话保存由宿主负责。接入说明见[Bot 配置](./flow-run/references/bot-setup.md)。
 
 使用本仓库的 Multica 小队时，新需求直接找流程队长。你确认需求摘要后，队长派规格成员撰写 Spec。规格成员把保存的版本发给你审阅，根据反馈修订。你确认这一版后，它将结果交回队长，由队长安排方案、开发与验测，最后给你一份交付报告。只支持单一沟通渠道的团队仍可由流程 Agent 转达。见[通用协作协议](./flow-run/references/team-mode.md)和 [Multica 交接说明](./flow-run/references/multica.md#requirements-intake-and-spec-handoff)。
 
@@ -114,7 +123,7 @@ Codex 和 Claude Code 的本地技能目录支持软链接，见 [OpenAI 官方�
     ↓
 /flow-clarify    需求澄清
     ↓
-/flow-spec       规格定义
+/flow-spec       保存待审修订，用户确认正文和验证边界后生效
     ↓
 /flow-plan       可直接开发的实施设计，经适用评审批准
     ↓
@@ -122,7 +131,7 @@ Codex 和 Claude Code 的本地技能目录支持软链接，见 [OpenAI 官方�
 
 按需使用 /flow-todo 创建独立执行记录。
 
-已实现 spec 有变动？→ /flow-amend（增量演进，生成 spec-v2 + plan 就地更新 + 新待办）
+已实现功能有变动 → /flow-amend（登记增量待审稿 → 用户确认 → 切换生效版本 → 更新受影响的方案）
 ```
 
 ## 辅助技能
@@ -130,7 +139,7 @@ Codex 和 Claude Code 的本地技能目录支持软链接，见 [OpenAI 官方�
 ```
 /flow-amend
     已实现 spec 的需求变动：只澄清变动部分，深度判断（增量 vs 重做），
-    生成 spec-v(N+1) + 更新 INDEX + 续接待办
+    保留生效版直至用户确认新修订，再准备直做或所需的独立任务
 
 /flow-debug
     系统化调试：反馈循环 → 最小化 → 假设 → 插桩 → 修复 → 回归测试
@@ -139,7 +148,7 @@ Codex 和 Claude Code 的本地技能目录支持软链接，见 [OpenAI 官方�
     导出当前会话的原始聊天记录为 Markdown（支持 Claude Code / Codex / Pi / Cursor）
 
 /flow-api
-    后端待办完成后产出接口契约片段，供前端 agent 联调（Node.js 无自动文档场景）
+    后端 Plan 或 Todo 产出脱敏的接口契约片段，供前端 agent 联调（Node.js 无自动文档场景）
 ```
 
 ## 技能列表
@@ -149,7 +158,7 @@ Codex 和 Claude Code 的本地技能目录支持软链接，见 [OpenAI 官方�
 | 总编排 | `/flow-run` | Spec 人工确认后自动规划、拆分、实现、验测与续跑 | 主 agent 编排，执行遵循项目模式 |
 | 0. 流程初始化 | `/flow-init` | 探测 tracker 类型，生成声明（每仓库首次配置） | — |
 | 1. 需求澄清 | `/flow-clarify` | 追问对齐需求，维护 CONTEXT.md | 交互型，留主会话 |
-| 2. 规格定义 | `/flow-spec` | 四段式结构化 spec（产品意图与边界），含 seams 分析 | 交互型，留主会话 |
+| 2. 规格定义 | `/flow-spec` | 按页面、功能或业务操作写清需求，配上流程、时序和验收示例 | 交互型，留主会话 |
 | 2.5 方案规划 | `/flow-plan` | 有依据的实现机制、改动锚点与工程检查，批准后选择直做或按需任务 | 交互型，留主会话 |
 | 按需执行记录 | `/flow-todo` | 为独立分工、依赖或跟踪创建有界任务，引用真实设计 | 交互型，留主会话 |
 | 4. 实现与验证 | `/flow-do` | 执行已批准的直做 Plan 或真实 Todo，复用适用检查并 review | ✅ `implementer`（已分配范围） |
@@ -159,7 +168,7 @@ Codex 和 Claude Code 的本地技能目录支持软链接，见 [OpenAI 官方�
 | 辅助 | `/flow-debug` | 系统化调试循环 | 交互型，留主会话 |
 | 辅助 | `/flow-e2e` | 本地启动并实际操作浏览器验测；明确要求时沉淀回归用例 | 按 execution-mode 执行，执行者需有浏览器能力 |
 | 辅助 | `/flow-export` | 导出会话原始记录为 Markdown | ✅ `exporter` |
-| 辅助 | `/flow-api` | 按待办产出接口契约（给前端 agent） | ✅ `contract-writer` |
+| 辅助 | `/flow-api` | 按直做 Plan 或 Todo 产出脱敏接口契约 | ✅ `contract-writer` |
 
 **Tracker 产物：** Spec 可关联一个或多个 Plan，Spec 使用 `Plans:` 列真实引用／范围；旧单 `Plan:`、`plan.md` 继续兼容。新本地同级方案用 `plans/<scope>.md`，远程每个 Plan 是独立 issue，分别维护 Scope、批准、验收和自己的 Todos。`P1/P2` 只是一份 Plan 内的包编号，不代表多份 Plan。/flow-amend 就地更新受影响的方案，保留未变范围，不创建 plan-vN。见[共享约定](./_agents/workflow-contract.md#Spec与多个Plan)。
 
@@ -198,7 +207,7 @@ Codex 和 Claude Code 的本地技能目录支持软链接，见 [OpenAI 官方�
         └── 04-json.md        # Spec v2 的当前票
 ```
 
-INDEX 只维护导航、当前版本与演进，不复制方案正文、待办状态或批准记录。创建/更新产物时同步关联；只读 `/flow-status` 发现缺失、冲突或失效链接时报告，不代改。Projects 是可选入口，父子进度不代表 Plan 已批准或业务已验收。细则见[归属层级与列表展示](./_agents/workflow-contract.md#归属层级与列表展示)。
+INDEX 用 `**当前版本**` 链接生效规格，首次待审时为 `none`，用 `**待审规格**` 链接草稿。实际审阅依据保存在 Spec 与用户答复中。INDEX 只维护导航、版本与演进，不复制方案正文、待办状态或批准记录。创建/更新产物时同步关联；只读 `/flow-status` 发现缺失、冲突或失效链接时报告，不代改。Projects 是可选入口，父子进度不代表 Plan 已批准或业务已验收。细则见[归属层级与列表展示](./_agents/workflow-contract.md#归属层级与列表展示)。
 
 ## 执行型子 agent
 
@@ -235,7 +244,7 @@ adapters/               # 工具适配（thinking / 工具白名单）
 - **小改动入口**：单票小改动可明确省略 spec/plan，必要决策、测试边界与验收写在待办中；下游按该约定执行
 - **测试组织**：优先复用测试文件和 fixtures，同类输入参数化；业务/bug 使用行为测试，纯重构做前后回归，文档/配置/样式采用适用检查。必要验证仍须通过，不按待办批量生成 test 文件。规则见[共享验证约定](./_agents/workflow-contract.md#验证方式与测试组织)
 - **进度查询**：`/flow-status` 只读聚合状态，不修改任何状态；scout 只负责复杂目录发现，状态判断由主会话完成
-- **交互型留主会话**：`/flow-clarify` / `/flow-debug` / `/flow-spec` / `/flow-plan` / `/flow-todo` 需要与你来回对话，不适合隔离
+- **单独调用时交互型留主会话**：`/flow-clarify` / `/flow-debug` / `/flow-spec` / `/flow-plan` / `/flow-todo` 需要与你来回对话，不适合隔离
 
 **单独生成 agent 文件（底层适配器）：** 常规安装与更新使用根目录的 `install.sh`，以保留已有 agent 配置。`build.sh` 按模板完整生成文件：
 ```bash
@@ -294,7 +303,7 @@ cd /path/to/xixiwu_skills
 | 调用时序、同步/异步、返回、安全边界 | `sequenceDiagram` | spec 的端到端调用流 |
 
 - **项目架构图**：`/flow-init` 时生成到 `.scratch/architecture.md`（已有代码的仓库），`flowchart` + `subgraph` 泳道，帮 agent 快速理解项目。示例见本仓库的 [`architecture.zh-CN.md`](./architecture.zh-CN.md)
-- **功能流程图**：嵌入 spec 的“方案概述”，`flowchart` 展示业务入口、用户动作、条件分支与结果；模块影响继续用文字清单记录
+- 规格的**功能流程图**用 `flowchart` 串起各页面或功能的入口、动作、条件分支和结果。模块影响用文字清单记录。
 - **端到端时序图**：嵌入 spec，`sequenceDiagram` 用 `->>`（同步）/`-->>`（返回）/`-)`（异步）
 
 **设计原则：变体即语义。** 图型、箭头、判断节点承载含义而非装饰；标签是语义数据，不为排版删除。
@@ -372,8 +381,9 @@ dev-flow-skills/
 ## 验证
 
 ```bash
-bash -n install.sh adapters/build.sh
+bash -n install.sh
+bash -n adapters/build.sh
 python3 -B -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
-自动测试使用临时目录与临时 HOME 验证生成与安装：目标参数、模型优先级、语言约定附带但不绑定项目选择、首次安装、重复更新、旧副本迁移、备份、配置保留、预览及源仓库保护，不写真实用户级目录。技能决策的行为走查见 [`tests/workflow-scenarios.md`](./tests/workflow-scenarios.md)，不以关键词检查代替实际执行。
+自动测试使用临时目录与临时 HOME 验证生成与安装：目标参数、模型优先级、语言约定附带但不绑定项目选择、首次安装、重复更新、旧副本迁移、备份、配置保留、预览及源仓库保护，不写真实用户级目录。用[临时项目走查](./tests/workflow-scenarios.md#review-case)验证实际生成的草稿、版本切换和必需检查。更多行为场景见 [`tests/workflow-scenarios.md`](./tests/workflow-scenarios.md)，不以关键词检查代替实际执行。

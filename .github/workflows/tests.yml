@@ -26,4 +26,6 @@ jobs:
         run: python -m unittest discover -s tests -v
 
       - name: Shell syntax check
-        run: bash -n install.sh adapters/build.sh
+        run: |
+          bash -n install.sh
+          bash -n adapters/build.sh

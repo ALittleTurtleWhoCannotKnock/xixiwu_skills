@@ -30,11 +30,14 @@ For a new feature with an unambiguous target, start the first missing stage. For
 
 ## 2. Advance the first unmet stage
 
+Check [effective and pending Spec revisions](../_agents/workflow-contract.md#spec-review) first. Resume outstanding review or promotion before dispatching changed work. A verified baseline can continue for unrelated scopes.
+
 Read all current `Plans:`/legacy `Plan:` references and their scopes. After Spec confirmation, evaluate the table per Plan. Approved independent Plans can proceed while a peer waits. In team mode, assign one contact for each human decision and one coordinator for subsequent dispatch. Follow the [team handoff](references/team-mode.md) and the host adapter to collect each result. Revisit the partition if a real cross-Plan dependency appears.
 
 | Actual condition | Action and handoff |
 |------------------|--------------------|
 | Material product ambiguity | [flow-clarify](../flow-clarify/SKILL.md); ask only questions the request, glossary, and existing evidence cannot resolve. Record confirmed terms; do not invent business answers for unattended progress. |
+| Existing saved draft or amendment awaiting a decision | Reuse the current review contact and question. Match any new reply to the presented revision. Hold dependent work until the designated writer has recorded evidence and promoted it. |
 | Aligned requirement, no current confirmed Spec | Follow the team's intake agreement. In the supplied Multica team, Flow obtains the user's confirmation of the scope summary, then assigns the writer. Use [flow-spec](../flow-spec/SKILL.md) to save the Spec and wait for the user's decision on that version. |
 | Confirmed Spec, required Plan coverage missing or approach review needed | [flow-plan](../flow-plan/SKILL.md); choose the peer scopes/count, honoring user directives, and save/review each actual scoped Plan under the delegation. Preserve valid peer Plans and do not block their eligible work. |
 | Selected Plan lacks implementation-ready design or execution ownership | [flow-plan](../flow-plan/SKILL.md); settle mechanisms/criteria and choose direct execution or separate tasks under the shared rules. Do not demand Todos for a ready direct Plan. |
@@ -42,7 +45,7 @@ Read all current `Plans:`/legacy `Plan:` references and their scopes. After Spec
 | Eligible direct Plan or actual Todo | [flow-do](../flow-do/SKILL.md); bind the exact engineering owner, scope/version, relevant design and checks. Direct Plans need no fabricated task. Keep optional P<N> qualified when present. |
 | Implementation evidence passed, required Plan verification remains | Dispatch pending integrated checks and [flow-e2e](../flow-e2e/SKILL.md) for browser paths, not completed implementation again. A direct Plan stays claimed until all its engineering checks pass; resolve only from actual scoped evidence. |
 | Selected Plan engineering complete | Verify its direct record or actual Todos plus Plan-wide checks and deliver scoped acceptance. Perform distinct Spec-wide checks when ready. No repeated browser pass per task or acceptance inferred from zero Todos. |
-| Confirmed scope changes after implementation | [flow-amend](../flow-amend/SKILL.md); update the relevant Spec version and affected Plan artifacts, preserving unchanged Plans/history. Obtain confirmation for changed product content before that scope executes. |
+| Changed requirement after implementation | [flow-amend](../flow-amend/SKILL.md) for delta review, confirmation, promotion and updates to affected Plans only. |
 
 For an amendment in the supplied Multica team, Flow confirms the changed requirement with the user, the writer revises and presents the Spec with flow-spec, and Planning updates affected Plans after the new Spec confirmation.
 
@@ -51,9 +54,8 @@ Keep small-change omissions explicit. Order work by dependencies, shared files a
 ### The Spec gate
 
 - In this automatic profile, pass an explicit per-invocation “no extra HTML” choice to flow-spec unless the user requested HTML. This is the caller's choice for this invocation, not a project/global preference. Include proposed test seams in the Spec review instead of adding a separate routine seam confirmation round.
-- The designated contact presents the saved Spec, scope, business flow, test boundaries and outstanding decisions. In the supplied Multica team, the Spec writer asks the user directly to confirm **this version/content** and returns that reply to Flow. In coordinator-relayed or inline mode, Flow presents the Spec. Keep planning pending until the human reply matches the current version.
-- On a clear user confirmation, retain its source plus the confirmed Spec scope/version and the planning delegation. If the user changes the draft, revise and present the changed Spec before execution. A host wakeup, silence, file existence, issue closure, or a generic resume token is not approval. Interpret actual user replies in the context of the pending question.
-- A product change invalidates confirmation for the changed scope even if the issue number stays the same. Navigation/backlink updates alone do not revoke confirmed product content. A previously confirmed current Spec with valid evidence need not be approved again.
+- The designated contact presents the saved revision, changed behavior, validation boundaries and unresolved questions. In Multica the writer asks the user directly and returns the revision and reply to Flow. In relay or inline mode Flow presents it.
+- Follow the shared review rules, verify the actual reply and preserve the applicable planning delegation. A generic resume command supplies no approval. A confirmed revision with valid evidence can proceed without another review.
 
 ### Planning and execution under delegation
 
@@ -61,7 +63,7 @@ Pass the current Spec reference/confirmation and actual user delegation to flow-
 
 The default path is confirmed Spec → independent implementation-ready Plans → Do. Planning explains mechanisms and checks, then chooses one execution owner per scope: direct Plan or optional independent Todos. Do receives a bounded assignment with relevant design/source references, not all Plans/tasks/history. Keep detailed task bodies and logs out of the Plan's light index. Routine coding stays local. Missing consequential decisions return to their owner; direct execution never bypasses current task claims/blockers or needs a new permanent Bot per Plan.
 
-After each actionable step, inspect the saved output and actual results before advancing. A child saying “done” is not a passing check. Reuse existing completed work, tests, API fragments, and verified closure. Git checkpoint timing must not block otherwise eligible engineering work when committing has not been requested.
+Before Do, apply the [Plan readiness check](../flow-plan/SKILL.md#readiness) within technical review. After each actionable step, inspect the saved output and actual results before advancing. A child saying “done” is not a passing check. Reuse existing completed work, tests, API fragments, and verified closure. Git checkpoint timing must not block otherwise eligible engineering work when committing has not been requested.
 
 For integrated browser verification, pass the selected Plan's scope/Do evidence and any genuinely Spec-wide paths to flow-e2e. Reuse a pass only when its code/environment and tested scope still apply; a peer Plan or session change alone does not invalidate it. An unavailable browser or failed required check is blocked/unverified, not inapplicable or passing.
 
@@ -79,14 +81,21 @@ Report engineering, closure synchronization and functional acceptance per Plan, 
 
 Use the target's existing automation-note convention, otherwise `.scratch/<feature>/run.md`. For a remote tracker this is only a local orchestration cache, not a second local Spec/Plan/Todo master or a new local tracker; do not create an INDEX just for the cache. If local persistence is unavailable, use a user-provided host store or report that durable resume is unavailable.
 
-Update at stage transitions, before waiting, after failed attempts, and before yielding to a host limit. Keep only:
+Update at transitions, before waiting, on failure and before yielding. Keep a single compact record in the existing format. Omit inapplicable lines.
 
-- Repository/feature and the originating request/delegation references.
-- Authoritative current Spec, all applicable Plan/scope references, selected direct owner or actual Todo groups, and human confirmation source/scope; qualify any package numbers by Plan.
-- Last completed action, evidence links, and the next action hint.
-- Latest applicable verification scope/code/environment reference, including failed/unrun checks.
-- Pending question/blocker, failure/attempt information, and last processed human-feedback reference.
-- For delegated stages, keep the worker, scope, issue/run receipt, return route (native or specific wakeup), current question/thread and consumed result reference. When engineering and verification are complete, Flow gives one report covering delivered behavior, evidence, remaining work, Git state and the functional acceptance entry. Save its reference so that a replay resumes from the delivery already made.
+```text
+Project: <repository, workspace, feature, request and delegation>
+Review: <effective and pending Spec references, question, contact, user reply and scope>
+Work: <current Plan/scope references, selected owner and optional task group>
+Last: <completed action and evidence>
+Verification: <revision or working tree, environment, covered and failed/blocked/unrun checks>
+Next: <one concrete action or missing decision, failure and attempt count>
+Feedback: <last processed human message>
+Dispatch: <intent, worker, issue/run receipt, return route, consumed result>
+Delivery: <existing report reference>
+```
+
+Save intent before sending. Reuse the receipt and delivery reference on replay. Flow gives one report covering behavior, evidence, remaining work, Git state and the functional acceptance entry.
 
 Do not copy Todo Status tables, Plan text, approval booleans, or Acceptance into a competing state store. Re-read the actual sources after a reply or restart, validate ownership before resuming writes, and update the existing checkpoint rather than creating run-vN files. An explicitly requested read-only status query calls flow-status without writing a checkpoint or advancing work.
 

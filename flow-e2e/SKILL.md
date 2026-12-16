@@ -51,7 +51,7 @@ Clean up only disposable data and sessions/processes created for this pass when 
 
 ### Step 5: Report observed results
 
-Report in the conversation unless a saved report is requested or required by the project:
+Report in the conversation. For mandatory checks return [resumable evidence](../_agents/workflow-contract.md#验证方式与测试组织) to the designated writer for the owning Plan or Todo, including blocked and unrun paths. Use an existing result or durable link plus a compact summary. A temporary screenshot alone is insufficient. Create a separate report only on request or when required by the project.
 
 - Tested feature/version or working-tree scope, local URL, startup commands, and actual browser method/mode.
 - Paths exercised, expected/observed results, and passed/failed/blocked/unrun counts. Link real evidence where available.

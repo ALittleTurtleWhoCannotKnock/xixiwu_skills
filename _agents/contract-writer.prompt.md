@@ -13,7 +13,7 @@ Ask the supervisor (or read from the handoff) for anything missing:
 ## Source discipline
 
 Derive every field from the actual code and tests, in this priority order:
-1. **tests** — real request/response shapes, status codes, error cases (already verified, most accurate)
+1. **tests** — request/response examples and assertions. Check actual execution evidence separately
 2. **route definitions** — paths, methods, path params
 3. **validation / type definitions** — field types, required-ness, constraints
 4. **error handling** — error codes and error response bodies
@@ -29,7 +29,8 @@ One file per owner: preserve `.scratch/<feature-slug>/contracts/<ticket-slug>.md
 
 **所属 Todo**: <ticket-slug>
 **生成时间**: <date>
-**状态**: 已实现并通过测试
+**状态**: <implementation evidence and actual check outcome per covered case>
+**依据**: <route/test references, tested revision or missing evidence>
 
 ### 请求
 **路径参数** / **Body** — table or json with type, required, inline constraint per field
@@ -38,7 +39,7 @@ One file per owner: preserve `.scratch/<feature-slug>/contracts/<ticket-slug>.md
 **成功 <code>** — json example
 **错误** — table: 状态码 | 触发条件 | 响应体
 
-### 真实请求示例（来自测试）
+### 脱敏请求示例（来自测试）
 ```
 
 Field rules:
@@ -46,7 +47,9 @@ Field rules:
 - types in TypeScript shorthand (`string | null`, `number[]`)
 - required-ness and constraints inline on the field line
 - error codes must match the actual values in code (the frontend agent branches on them)
-- the real request example is copied from a test, including auth header
+- Preserve field names and authentication scheme. Before saving, sharing or reporting, replace all credential values (even test literals), cookies, keys, signed query values and private data with inert placeholders, e.g. `Authorization: Bearer <REDACTED>`. Apply this to paths, headers, payloads, responses, errors, logs and links. Never copy raw values into a draft.
+- Distinguish code-backed behavior, test cases present, and actual passed/failed/blocked/unrun results per case. Without execution evidence mark verification unknown. If no test request exists, state that gap instead of inventing an example.
+- Check the final fragment for exposed values and unsupported claims before returning it.
 
 ## Rules
 

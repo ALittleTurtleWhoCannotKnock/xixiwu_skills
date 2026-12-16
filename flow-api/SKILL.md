@@ -52,11 +52,11 @@ Contracts follow the same tracker as Specs/tickets. Local mode uses `.scratch/<f
 
 ### Step 3: Review the fragment
 
-Check only the selected owner's completed endpoints, exact error codes used by callers, and code-backed types/required fields. A Plan association must not be mislabeled as a nonexistent Todo.
+Before writing or attaching a fragment, verify the owner's endpoints, error codes, required fields, sanitized examples and per-case evidence under the [contract-writer rules](../_agents/contract-writer.prompt.md). Preserve the actual Plan or Todo reference. Test source alone cannot justify a passing result. Report missing coverage to the supervisor.
 
 ### Step 4: Regenerate after changes
 
-If paths, fields, or error codes change, regenerate affected ticket fragments, update the generation date, and add `**变更说明**: <what changed>`.
+If paths, fields, or error codes change, regenerate affected owner fragments, update the generation date, and add `**变更说明**: <what changed>`.
 
 If frontend integration finds a response/contract mismatch, report that the contract may be stale and regenerate the affected fragment.
 

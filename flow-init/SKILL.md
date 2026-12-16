@@ -98,6 +98,7 @@ Read the [shared contract](../_agents/workflow-contract.md). Include the common 
 ## Execution and Todo conventions
 
 - 执行待办统一称为 Todo，新标题使用 [Todo]；旧 [Ticket] / ticket 标签仅供兼容识别和复用，不批量改写历史条目
+- Spec 依次记录 Revision: 和 Spec review: pending，用户确认该修订后记录 confirmed 及真实答复引用和范围。需求确认仅授权起草，方案批准、工程完成和功能验收独立记录。
 - 默认 Spec → Plan → Do；Plan 记录 Execution: direct 或 todos，按独立分工／依赖／跟踪需要或用户要求决定，不按会话数强制建票
 - direct Plan 用自己的 Status:、By:、Blocked by: 与简短检查／证据记录维护工程状态；todos 模式由各票维护，Plan 只留设计与轻量链接索引，不复制任务状态和日志
 - 已有当前 Todo／领取／依赖继续有效，不因改用 direct 绕过；旧 Plan 缺字段按实际任务和证据兼容，不批量重置
@@ -126,7 +127,7 @@ Issues and specs for this repo live as markdown files in `.scratch/`.
 ## Conventions
 
 - One feature per directory: `.scratch/<feature-slug>/`
-- The spec is `.scratch/<feature-slug>/spec.md`
+- The first Spec is `.scratch/<feature-slug>/spec.md`. INDEX separates the effective `**当前版本**` (none until confirmed) from the draft link `**待审规格**`. Promote the saved revision only after user confirmation.
 - A Spec may own one or several independent Plans: keep existing `.scratch/<feature>/plan.md`; new peer scopes use `.scratch/<feature>/plans/<scope-slug>.md`, one current artifact per scope
 - The Spec lists references under Plans: (legacy Plan: is compatible); each Plan records Parent:, Spec:, Scope:, Execution:, its own approval/acceptance and direct engineering record or actual optional Todos
 - AI chooses the number from scope/independence unless the user specifies count/grouping; honor that directive, reporting an actual independence/coverage conflict before choosing an alternative
@@ -161,6 +162,7 @@ Issues and specs for this repo live in GitHub Issues on the connected remote. Us
 ## Artifact conventions
 
 - Spec、Plan 及按需 Todo 各有独立 issue；默认已批准 Plan 可直做，缺 Todo 不算缺产物。Plan 正文是现行设计及紧凑执行入口，评论只记录讨论、批准依据与变更原因
+- 草稿待审时保留现行版本与内容入口，在同一 issue 存放多版本时也要能单独定位。按本项目版本约定登记待审修订，确认前不更换生效引用。
 - Spec 正文用 Plans: 列出全部独立 Plan 的实际引用／范围，旧单 Plan: 兼容；每个 Plan issue 正文用 Spec:、Scope: 记录适用版本及负责范围，只列本 Plan 的 Todos
 - AI 按独立功能边界和耦合判断 Plan 数量；用户指定数量／分组优先，冲突时说明后询问，不用包编号或空壳凑数
 - Parent: 同步原生 Spec → 多个 Plan → 各自可选 Todos；每票只归属一个 Plan，已有 Epic 时作为 Spec 父级。direct Plan 工程 resolved 后仍开放等待其功能验收，非 Todo 关闭未同步
@@ -246,7 +248,7 @@ This determines commit timing in `/flow-do` and cleanup timing in `/flow-simplif
 根据 git 历史，推测你的提交习惯是：<推测结果>
 
 你的习惯是？
-A. 每张待办完成后立即提交（per-ticket）
+A. 每个直做 Plan 或 Todo 独立处理提交（per-ticket）
 B. 整个 feature 完成后统一提交（squash）
 ```
 
@@ -257,10 +259,10 @@ Save `docs/agents/commit-strategy.md` using the chosen template.
 ```markdown
 # Commit strategy: per-ticket
 
-每张待办通过工程检查和审查后自动 resolved/关闭，再独立处理提交 checkpoint；人工功能验收留在 Plan/Spec，经用户明确授权才提交。
+每个直做 Plan 或 Todo 通过全部工程检查后独立处理提交。Todo 同步关闭，直做 Plan 保留人工验收入口。经用户明确授权才提交。
 
-- `/flow-do` 每票验证后更新状态与依赖，再独立处理该票的收尾和提交
-- `/flow-simplify` 在每张待办提交前触发，scope = 该待办的未提交 diff
+- `/flow-do` 核对所选范围的证据并更新状态与依赖
+- `/flow-simplify` 在准备提交时检查所选 Plan 或 Todo 的未提交改动
 - `/flow-simplify` 修复后留人工 checkpoint，用户确认后才提交
 ```
 
@@ -269,7 +271,7 @@ Save `docs/agents/commit-strategy.md` using the chosen template.
 ```markdown
 # Commit strategy: squash
 
-整个 feature 的执行票自动 resolved/关闭后统一处理提交，经用户明确授权才提交；Plan/Spec 另行记录功能验收，不因票全关自动通过。
+整个 feature 的直做 Plan 或 Todo 和必要集成检查完成后统一处理提交。经用户明确授权才提交。Plan/Spec 单独记录用户功能验收。
 
 - `/flow-do` 每票工程验证和审查通过后 resolved/关闭并更新依赖，可继续下游票；不等待 Git 提交或人工功能验收
 - `/flow-simplify` 在统一提交前触发，scope = feature 起点到工作区的累计 diff
